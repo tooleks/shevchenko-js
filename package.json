@@ -1,6 +1,6 @@
 {
   "name": "shevchenko",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "description": "JavaScript library for the declension of Ukrainian personal names",
   "browser": "./dist/umd/shevchenko.min.js",
   "main": "./dist/cjs/shevchenko.js",
