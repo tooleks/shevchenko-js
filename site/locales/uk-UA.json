@@ -96,7 +96,7 @@
   "home.docs.import": "Підключення",
   "home.docs.import.commonJs": "Підключіть бібліотеку за допомогою require().",
   "home.docs.import.esModules": "Підключіть бібліотеку за допомогою import.",
-  "home.docs.import.browser": "Встановлення не потрібне: підключіть скрипт із CDN і використовуйте глобальну змінну {var}.",
+  "home.docs.import.browser": "Підключіть файл dist/umd/shevchenko.min.js з пакета й використовуйте глобальну змінну {var}.",
   "home.docs.declensionExample": "Відмінювання",
   "home.docs.declensionExample.description": "Відмінювання повного імені в кличному відмінку.",
   "home.docs.genderDetectionExample": "Визначення роду",

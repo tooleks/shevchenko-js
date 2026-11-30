@@ -8,6 +8,8 @@ export type DocsStep = {
   description?: string;
   code?: string;
   tabs?: CodeTab[];
+  activeTabId?: string;
+  onTabChange?: (tabId: string) => void;
 };
 
 defineProps({
@@ -18,7 +20,13 @@ defineProps({
 <template>
   <ol class="docs-steps">
     <li v-for="(step, index) in steps" :id="step.id" :key="step.id" class="docs-card">
-      <CodeTabs v-if="step.tabs" :tabs="step.tabs" :label="step.title">
+      <CodeTabs
+        v-if="step.tabs"
+        :tabs="step.tabs"
+        :label="step.title"
+        :active-tab-id="step.activeTabId"
+        @change="step.onTabChange?.($event)"
+      >
         <template #title>
           <h3 class="docs-card-title">
             <span class="docs-step" aria-hidden="true">{{ index + 1 }}</span>

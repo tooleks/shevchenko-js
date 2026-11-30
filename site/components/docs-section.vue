@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAbsoluteUrl } from '~/composables/absolute-url';
+import { composeUsageExample, type ModuleFormat } from '~/utils/usage-example';
 import type { CodeTab } from '~/components/code-tabs.vue';
 import type { DocsStep } from '~/components/docs-steps.vue';
 import type { Resource } from '~/components/resource-cards.vue';
@@ -14,80 +15,87 @@ const apiSpecUrl = computed(() => getAbsoluteUrl(appConfig.library.apiSpecPath))
 
 const npmInstallCommand = `npm install ${appConfig.library.name}`;
 
+const importCodes: Record<ModuleFormat, string> = {
+  'commonjs': `const shevchenko = require('${appConfig.library.name}');`,
+  'es-modules': `import * as shevchenko from '${appConfig.library.name}';`,
+  'browser': `\x3Cscript type="text/javascript" src="${appConfig.library.umdBundlePath}">\x3C/script>`,
+};
+
+const importFormat = ref<ModuleFormat>('commonjs');
+
 const importTabs = computed<CodeTab[]>(() => [
   {
-    id: 'import-commonjs',
+    id: 'commonjs',
     label: 'CommonJS',
     description: $t('home.docs.import.commonJs'),
-    code: `const shevchenko = require('${appConfig.library.name}');`,
+    code: importCodes.commonjs,
+    language: 'javascript',
   },
   {
-    id: 'import-es-modules',
+    id: 'es-modules',
     label: 'ES Modules',
     description: $t('home.docs.import.esModules'),
-    code: `import * as shevchenko from '${appConfig.library.name}';`,
+    code: importCodes['es-modules'],
+    language: 'javascript',
   },
   {
-    id: 'import-browser',
+    id: 'browser',
     label: $t('browser'),
     description: $t('home.docs.import.browser', { var: appConfig.library.name }),
-    code: `\x3Cscript type="text/javascript" src="${appConfig.library.cdnUrl}">\x3C/script>`,
+    code: importCodes.browser,
+    language: 'html',
   },
 ]);
 
 const declensionExample = `
-const shevchenko = require('${appConfig.library.name}');
+const name = {
+  givenName: 'Тарас',
+  patronymicName: 'Григорович',
+  familyName: 'Шевченко'
+};
 
-async function main() {
-  const name = {
-    givenName: 'Тарас',
-    patronymicName: 'Григорович',
-    familyName: 'Шевченко'
-  };
+const vocative = await shevchenko.inVocative({ ...name, gender: 'masculine' });
 
-  const vocative = await shevchenko.inVocative({ ...name, gender: 'masculine' });
-
-  console.log(vocative); // { givenName: "Тарасе", patronymicName: "Григоровичу", familyName: "Шевченку" }
-}
-
-main().catch((error) => console.error(error));
+console.log(vocative); // { givenName: "Тарасе", patronymicName: "Григоровичу", familyName: "Шевченку" }
 `;
 
 const genderDetectionExample = `
-const shevchenko = require('${appConfig.library.name}');
+const name = {
+  givenName: 'Лариса',
+  patronymicName: 'Петрівна',
+  familyName: 'Косач-Квітка'
+};
 
-async function main() {
-  const name = {
-    givenName: 'Лариса',
-    patronymicName: 'Петрівна',
-    familyName: 'Косач-Квітка'
-  };
-
-  const gender = await shevchenko.detectGender(name); // "feminine"
-  if (gender == null) {
-    throw new Error('Failed to detect grammatical gender.');
-  }
-
-  const vocative = await shevchenko.inVocative({ ...name, gender });
-
-  console.log(vocative); // { givenName: "Ларисо", patronymicName: "Петрівно", familyName: "Косач-Квітко" }
+const gender = await shevchenko.detectGender(name); // "feminine"
+if (gender == null) {
+  throw new Error('Failed to detect grammatical gender.');
 }
 
-main().catch((error) => console.error(error));
+const vocative = await shevchenko.inVocative({ ...name, gender });
+
+console.log(vocative); // { givenName: "Ларисо", patronymicName: "Петрівно", familyName: "Косач-Квітко" }
 `;
+
+function composeExample(body: string): string {
+  return composeUsageExample(importFormat.value, importCodes[importFormat.value], body.trim());
+}
+
+const exampleLanguage = computed(() => (importFormat.value === 'browser' ? 'html' : 'javascript'));
 
 const exampleTabs = computed<CodeTab[]>(() => [
   {
     id: 'declension-example',
     label: $t('home.docs.declensionExample'),
     description: $t('home.docs.declensionExample.description'),
-    code: declensionExample.trim(),
+    code: composeExample(declensionExample),
+    language: exampleLanguage.value,
   },
   {
     id: 'gender-detection-example',
     label: $t('home.docs.genderDetectionExample'),
     description: $t('home.docs.genderDetectionExample.description'),
-    code: genderDetectionExample.trim(),
+    code: composeExample(genderDetectionExample),
+    language: exampleLanguage.value,
   },
 ]);
 
@@ -98,7 +106,13 @@ const steps = computed<DocsStep[]>(() => [
     description: $t('home.docs.installation.description'),
     code: npmInstallCommand,
   },
-  { id: 'import', title: $t('home.docs.import'), tabs: importTabs.value },
+  {
+    id: 'import',
+    title: $t('home.docs.import'),
+    tabs: importTabs.value,
+    activeTabId: importFormat.value,
+    onTabChange: (tabId) => (importFormat.value = tabId as ModuleFormat),
+  },
   { id: 'usage-example', title: $t('documentation.usageExample'), tabs: exampleTabs.value },
 ]);
 

@@ -3,16 +3,17 @@ import { computed, toRefs } from 'vue';
 
 const props = defineProps({
   code: { type: String, required: true },
+  language: { type: String, default: undefined },
 });
 
-const { code } = toRefs(props);
+const { code, language } = toRefs(props);
 
 const isMultiline = computed(() => code.value.includes('\n'));
 </script>
 
 <template>
   <div class="code-snippet" :class="{ 'code-snippet-multiline': isMultiline }">
-    <pre v-highlight-js class="code-snippet-pre"><code>{{ code }}</code></pre>
+    <pre v-highlight-js="{ code, language }" class="code-snippet-pre"><code>{{ code }}</code></pre>
     <CopyButton :source="code" button-class="code-snippet-copy" />
   </div>
 </template>

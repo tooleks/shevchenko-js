@@ -11,7 +11,7 @@ export default {
     dockerHubUrl: 'https://hub.docker.com/r/tooleks/shevchenko',
     issuesUrl: 'https://github.com/tooleks/shevchenko-js/issues',
     licenseUrl: 'https://github.com/tooleks/shevchenko-js/blob/main/LICENSE',
-    cdnUrl: 'https://unpkg.com/shevchenko',
+    umdBundlePath: '/path/to/shevchenko.min.js',
   },
   militaryExtension: {
     name: 'shevchenko-ext-military',

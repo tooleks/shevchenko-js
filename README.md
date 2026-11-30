@@ -45,10 +45,10 @@ import * as shevchenko from 'shevchenko';
 
 #### UMD
 
-Load the bundle with a `<script>` tag. It exposes the library as the global `shevchenko` variable.
+Load `dist/umd/shevchenko.min.js` from the package with a `<script>` tag. It exposes the library as the global `shevchenko` variable.
 
 ```HTML
-<script type="text/javascript" src="https://unpkg.com/shevchenko"></script>
+<script type="text/javascript" src="/path/to/shevchenko.min.js"></script>
 ```
 
 ### Use cases

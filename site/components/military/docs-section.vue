@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { composeUsageExample, type ModuleFormat } from '~/utils/usage-example';
 import type { DocsStep } from '~/components/docs-steps.vue';
 import type { Resource } from '~/components/resource-cards.vue';
 
@@ -17,36 +18,33 @@ const shevchenko = require('${libraryName}');
 const { militaryExtension } = require('${extensionName}');
 
 shevchenko.registerExtension(militaryExtension);
-`;
+`.trim();
 
 const esModulesImport = `
 import * as shevchenko from '${libraryName}';
 import { militaryExtension } from '${extensionName}';
 
 shevchenko.registerExtension(militaryExtension);
-`;
+`.trim();
 
 const usageExample = `
-const shevchenko = require('${libraryName}');
-const { militaryExtension } = require('${extensionName}');
+const genitive = await shevchenko.inGenitive({
+  gender: 'masculine',
+  militaryAppointment: 'помічник гранатометника',
+  militaryRank: 'солдат',
+  familyName: 'Шевченко',
+  givenName: 'Тарас',
+  patronymicName: 'Григорович',
+});
 
-shevchenko.registerExtension(militaryExtension);
+console.log(genitive); // { militaryAppointment: "помічника гранатометника", militaryRank: "солдата", familyName: "Шевченка", givenName: "Тараса", patronymicName: "Григоровича" }
+`.trim();
 
-async function main() {
-  const genitive = await shevchenko.inGenitive({
-    gender: 'masculine',
-    militaryAppointment: 'помічник гранатометника',
-    militaryRank: 'солдат',
-    familyName: 'Шевченко',
-    givenName: 'Тарас',
-    patronymicName: 'Григорович',
-  });
+const importFormat = ref<ModuleFormat>('commonjs');
 
-  console.log(genitive); // { militaryAppointment: "помічника гранатометника", militaryRank: "солдата", familyName: "Шевченка", givenName: "Тараса", patronymicName: "Григоровича" }
-}
-
-main().catch((error) => console.error(error));
-`;
+const importCode = computed(() =>
+  importFormat.value === 'es-modules' ? esModulesImport : commonJsImport,
+);
 
 const steps = computed<DocsStep[]>(() => [
   {
@@ -60,24 +58,26 @@ const steps = computed<DocsStep[]>(() => [
     title: $t('home.docs.import'),
     tabs: [
       {
-        id: 'import-commonjs',
+        id: 'commonjs',
         label: 'CommonJS',
         description: $t('military.docs.import.description'),
-        code: commonJsImport.trim(),
+        code: commonJsImport,
       },
       {
-        id: 'import-es-modules',
+        id: 'es-modules',
         label: 'ES Modules',
         description: $t('military.docs.import.description'),
-        code: esModulesImport.trim(),
+        code: esModulesImport,
       },
     ],
+    activeTabId: importFormat.value,
+    onTabChange: (tabId) => (importFormat.value = tabId as ModuleFormat),
   },
   {
     id: 'usage-example',
     title: $t('documentation.usageExample'),
     description: $t('military.docs.usageExample.description'),
-    code: usageExample.trim(),
+    code: composeUsageExample(importFormat.value, importCode.value, usageExample),
   },
 ]);
 

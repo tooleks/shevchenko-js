@@ -1,19 +1,29 @@
 <script setup lang="ts">
-import { ref, type PropType } from 'vue';
+import { computed, ref, type PropType } from 'vue';
 
 export type CodeTab = {
   id: string;
   label: string;
   description: string;
   code: string;
+  language?: string;
 };
 
 const props = defineProps({
   tabs: { type: Array as PropType<CodeTab[]>, required: true },
   label: { type: String, required: true },
+  activeTabId: { type: String, default: undefined },
 });
 
-const activeTabId = ref(props.tabs[0]?.id);
+const emit = defineEmits<{ change: [tabId: string] }>();
+
+const localTabId = ref(props.tabs[0]?.id);
+const currentTabId = computed(() => props.activeTabId ?? localTabId.value);
+
+function selectTab(tabId: string) {
+  localTabId.value = tabId;
+  emit('change', tabId);
+}
 </script>
 
 <template>
@@ -27,17 +37,17 @@ const activeTabId = ref(props.tabs[0]?.id);
           :key="tab.id"
           type="button"
           class="segmented-option"
-          :aria-pressed="tab.id === activeTabId"
-          @click="activeTabId = tab.id"
+          :aria-pressed="tab.id === currentTabId"
+          @click="selectTab(tab.id)"
         >
           {{ tab.label }}
         </button>
       </div>
     </div>
 
-    <div v-for="tab in tabs" v-show="tab.id === activeTabId" :key="tab.id">
+    <div v-for="tab in tabs" v-show="tab.id === currentTabId" :key="tab.id">
       <p class="code-tabs-description">{{ tab.description }}</p>
-      <CodeSnippet :code="tab.code" />
+      <CodeSnippet :code="tab.code" :language="tab.language" />
     </div>
   </div>
 </template>

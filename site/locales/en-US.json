@@ -96,7 +96,7 @@
   "home.docs.import": "Import",
   "home.docs.import.commonJs": "Load the library with require().",
   "home.docs.import.esModules": "Load the library with an import statement.",
-  "home.docs.import.browser": "No installation needed: load the script from a CDN and use the global {var} variable.",
+  "home.docs.import.browser": "Load dist/umd/shevchenko.min.js from the package and use the global {var} variable.",
   "home.docs.declensionExample": "Declension",
   "home.docs.declensionExample.description": "Declines a full name in the vocative case.",
   "home.docs.genderDetectionExample": "Gender detection",

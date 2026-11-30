@@ -25,7 +25,7 @@ Ukrainian terms (most users speak Ukrainian, use these terms when answering in U
 Using the library in code:
 
 - Package name: `shevchenko` on npm. Install with `npm install shevchenko`. TypeScript types are included.
-- Available as a CommonJS module, an ECMAScript module and a UMD bundle (`https://unpkg.com/shevchenko`, global variable `shevchenko`).
+- Available as a CommonJS module, an ECMAScript module and a UMD bundle (`dist/umd/shevchenko.min.js`, global variable `shevchenko`).
 - Declension functions: `inNominative`, `inGenitive`, `inDative`, `inAccusative`, `inAblative`, `inLocative`, `inVocative`. All of them are async and return a Promise.
 - Input: `{ gender, givenName?, patronymicName?, familyName? }`. `gender` is required and is `"masculine"` or `"feminine"` (`shevchenko.GrammaticalGender.MASCULINE` / `FEMININE` in TypeScript). At least one name field is required. Names must be in Ukrainian and in the nominative case.
 - Output: the same object without `gender`, with each name field declined.

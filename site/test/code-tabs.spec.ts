@@ -37,4 +37,37 @@ describe('code tabs', () => {
     expect(descriptions[1].isVisible()).toBe(true);
     wrapper.unmount();
   });
+
+  it('reports the clicked tab', async () => {
+    const wrapper = await mountSuspended(CodeTabs, { props });
+    const [, esModulesButton] = wrapper.findAll('button.segmented-option');
+
+    await esModulesButton.trigger('click');
+
+    expect(wrapper.emitted('change')).toEqual([['es-modules']]);
+  });
+
+  it('shows the tab chosen by the parent', async () => {
+    const wrapper = await mountSuspended(CodeTabs, {
+      props: { ...props, activeTabId: 'es-modules' },
+      attachTo: document.body,
+    });
+    const [commonJsButton, esModulesButton] = wrapper.findAll('button.segmented-option');
+    const descriptions = wrapper.findAll('.code-tabs-description');
+
+    expect(esModulesButton.attributes('aria-pressed')).toBe('true');
+    expect(descriptions[1].isVisible()).toBe(true);
+
+    await commonJsButton.trigger('click');
+
+    expect(esModulesButton.attributes('aria-pressed')).toBe('true');
+    expect(descriptions[1].isVisible()).toBe(true);
+
+    await wrapper.setProps({ activeTabId: 'commonjs' });
+
+    expect(commonJsButton.attributes('aria-pressed')).toBe('true');
+    expect(descriptions[0].isVisible()).toBe(true);
+    expect(descriptions[1].isVisible()).toBe(false);
+    wrapper.unmount();
+  });
 });
