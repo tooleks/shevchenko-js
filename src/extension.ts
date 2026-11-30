@@ -8,6 +8,8 @@ export type FieldName = keyof Omit<DeclensionInput, 'gender'>;
 /**
  * Inflects the extension fields of the input in the given grammatical case.
  * The output is merged into the output of the declension function.
+ *
+ * Compare the grammatical case with the {@link GrammaticalCase} members, not with string literals.
  */
 export type AfterInflectHook = <T extends DeclensionInput>(
   grammaticalCase: GrammaticalCase,
