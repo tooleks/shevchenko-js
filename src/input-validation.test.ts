@@ -8,6 +8,16 @@ import {
 } from './input-validation';
 import { GrammaticalGender } from './language';
 
+describe('InputValidationError', () => {
+  it('should have its own name', () => {
+    const error = new InputValidationError('The input type must be an object.');
+
+    expect(error.name).toBe('InputValidationError');
+    expect(String(error)).toBe('InputValidationError: The input type must be an object.');
+    expect(error).toBeInstanceOf(TypeError);
+  });
+});
+
 describe('validateDeclensionInput', () => {
   it('should throw an input validation error when called with empty arguments list', () => {
     // @ts-ignore
