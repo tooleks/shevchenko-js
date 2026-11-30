@@ -32,9 +32,10 @@ export {
 } from './extension';
 
 /**
- * Inflects an anthroponym in the given grammatical case.
+ * Inflects a personal name in the given grammatical case.
  *
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 async function inGrammaticalCase<T extends DeclensionInput>(
   grammaticalCase: GrammaticalCase,
@@ -47,18 +48,23 @@ async function inGrammaticalCase<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in nominative grammatical case.
+ * Inflects a personal name in the nominative (називний) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inNominative({
+ * const nominative = await shevchenko.inNominative({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тарас', patronymicName: 'Григорович', familyName: 'Шевченко' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inNominative<T extends DeclensionInput>(
   input: T,
@@ -67,18 +73,23 @@ export async function inNominative<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in genitive grammatical case.
+ * Inflects a personal name in the genitive (родовий) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inGenitive({
+ * const genitive = await shevchenko.inGenitive({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тараса', patronymicName: 'Григоровича', familyName: 'Шевченка' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inGenitive<T extends DeclensionInput>(
   input: T,
@@ -87,36 +98,46 @@ export async function inGenitive<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in dative grammatical case.
+ * Inflects a personal name in the dative (давальний) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inDative({
+ * const dative = await shevchenko.inDative({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тарасу', patronymicName: 'Григоровичу', familyName: 'Шевченку' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inDative<T extends DeclensionInput>(input: T): Promise<DeclensionOutput<T>> {
   return inGrammaticalCase(GrammaticalCase.DATIVE, input);
 }
 
 /**
- * Inflects an anthroponym in accusative grammatical case.
+ * Inflects a personal name in the accusative (знахідний) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inAccusative({
+ * const accusative = await shevchenko.inAccusative({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тараса', patronymicName: 'Григоровича', familyName: 'Шевченка' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inAccusative<T extends DeclensionInput>(
   input: T,
@@ -125,18 +146,23 @@ export async function inAccusative<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in instrumental grammatical case.
+ * Inflects a personal name in the instrumental (орудний) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inInstrumental({
+ * const instrumental = await shevchenko.inInstrumental({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тарасом', patronymicName: 'Григоровичем', familyName: 'Шевченком' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inInstrumental<T extends DeclensionInput>(
   input: T,
@@ -145,10 +171,11 @@ export async function inInstrumental<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in instrumental grammatical case.
+ * Inflects a personal name in the instrumental (орудний) case.
  *
  * @deprecated Use {@link inInstrumental} instead.
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inAblative<T extends DeclensionInput>(
   input: T,
@@ -157,18 +184,23 @@ export async function inAblative<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in locative grammatical case.
+ * Inflects a personal name in the locative (місцевий) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inLocative({
+ * const locative = await shevchenko.inLocative({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тарасові', patronymicName: 'Григоровичу', familyName: 'Шевченкові' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inLocative<T extends DeclensionInput>(
   input: T,
@@ -177,18 +209,23 @@ export async function inLocative<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in vocative grammatical case.
+ * Inflects a personal name in the vocative (кличний) case.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
+ * The names missing from the input are missing from the output too.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inVocative({
+ * const vocative = await shevchenko.inVocative({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // { givenName: 'Тарасе', patronymicName: 'Григоровичу', familyName: 'Шевченку' }
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, the gender is not a valid
+ * grammatical gender, none of the names is given, or a name is not a string.
  */
 export async function inVocative<T extends DeclensionInput>(
   input: T,
@@ -197,8 +234,10 @@ export async function inVocative<T extends DeclensionInput>(
 }
 
 /**
- * Returns the grammatical gender of an anthroponym.
+ * Returns the grammatical gender of a personal name.
  * Returns null if the grammatical gender cannot be detected.
+ *
+ * The names must be in Ukrainian and in the nominative (називний) case.
  *
  * @example
  * ```ts
@@ -207,8 +246,10 @@ export async function inVocative<T extends DeclensionInput>(
  *   patronymicName: 'Григорович',
  *   familyName: 'Шевченко',
  * });
+ * // 'masculine'
  * ```
- * @throws {InputValidationError} Input validation error.
+ * @throws {InputValidationError} If the input is not an object, none of the names is given,
+ * or a name is not a string.
  */
 export async function detectGender(input: GenderDetectionInput): Promise<GenderDetectionOutput> {
   const validInput = validateGenderDetectionInput(input);

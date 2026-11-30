@@ -2,7 +2,12 @@ import { DeclensionInput, GenderDetectionInput } from './contracts';
 import { FieldName, getCustomFieldNames } from './extension';
 import { GrammaticalGender } from './language';
 
-export class InputValidationError extends TypeError {}
+/**
+ * The error thrown when the input of a declension or gender detection function is invalid.
+ */
+export class InputValidationError extends TypeError {
+  override name = 'InputValidationError';
+}
 
 const fieldNames: FieldName[] = ['givenName', 'patronymicName', 'familyName'];
 

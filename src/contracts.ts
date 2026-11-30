@@ -1,7 +1,7 @@
 import { GrammaticalGender } from './language';
 
 /**
- * The input parameters for anthroponym declension.
+ * The input parameters for personal name declension.
  *
  * @example
  * ```ts
@@ -14,14 +14,18 @@ import { GrammaticalGender } from './language';
  * ```
  */
 export interface DeclensionInput {
+  /** The grammatical gender of the personal name. Use {@link detectGender} if it is unknown. */
   gender: GrammaticalGender;
+  /** The given name (ім'я), e.g. Тарас. */
   givenName?: string;
+  /** The patronymic name (по батькові), e.g. Григорович. */
   patronymicName?: string;
+  /** The family name (прізвище), e.g. Шевченко. */
   familyName?: string;
 }
 
 /**
- * The output result of anthroponym declension.
+ * The output result of personal name declension.
  *
  * @example
  * ```ts
@@ -47,8 +51,11 @@ export type DeclensionOutput<T extends DeclensionInput = DeclensionInput> = Omit
  * ```
  */
 export interface GenderDetectionInput {
+  /** The given name (ім'я), e.g. Тарас. */
   givenName?: string;
+  /** The patronymic name (по батькові), e.g. Григорович. */
   patronymicName?: string;
+  /** The family name (прізвище), e.g. Шевченко. */
   familyName?: string;
 }
 
@@ -57,9 +64,7 @@ export interface GenderDetectionInput {
  *
  * @example
  * ```ts
- * {
- *   gender: 'masculine',
- * }
+ * 'masculine'
  * ```
  */
 export type GenderDetectionOutput = GrammaticalGender | null;
