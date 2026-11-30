@@ -15,18 +15,24 @@ describe('CJS module', () => {
     expect(shevchenko.detectGender).toBeDefined();
   });
 
-  it('should perform the declension', async () => {
-    const result = await shevchenko.inVocative({
-      gender: await shevchenko.detectGender({ patronymicName: 'Григорович' }),
-      familyName: 'Шевченко',
-      givenName: 'Тарас',
-      patronymicName: 'Григорович',
-    });
+  it.each([
+    {
+      input: { familyName: 'Шевченко', givenName: 'Тарас', patronymicName: 'Григорович' },
+      expected: { familyName: 'Шевченку', givenName: 'Тарасе', patronymicName: 'Григоровичу' },
+    },
+    {
+      input: { familyName: 'Кобилянська', givenName: 'Ольга', patronymicName: 'Юліанівна' },
+      expected: { familyName: 'Кобилянська', givenName: 'Ольго', patronymicName: 'Юліанівно' },
+    },
+  ])(
+    'should perform the declension of $input.familyName $input.givenName $input.patronymicName',
+    async ({ input, expected }) => {
+      const result = await shevchenko.inVocative({
+        gender: await shevchenko.detectGender(input),
+        ...input,
+      });
 
-    expect(result).toStrictEqual({
-      familyName: 'Шевченку',
-      givenName: 'Тарасе',
-      patronymicName: 'Григоровичу',
-    });
-  });
+      expect(result).toStrictEqual(expected);
+    },
+  );
 });
