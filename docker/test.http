@@ -44,8 +44,8 @@ Content-Type: application/json
     "familyName": "Шевченко"
 }
 
-### Inflects an anthroponym in ablative grammatical case.
-POST http://{{host}}/ablative
+### Inflects an anthroponym in instrumental grammatical case.
+POST http://{{host}}/instrumental
 Content-Type: application/json
 
 {

@@ -79,9 +79,9 @@ app.post('/accusative', async (req, res, next) => {
   }
 });
 
-app.post('/ablative', async (req, res, next) => {
+app.post(['/instrumental', '/ablative'], async (req, res, next) => {
   try {
-    const output = await shevchenko.inAblative({
+    const output = await shevchenko.inInstrumental({
       ...req.body,
       gender: await resolveGender(req.body),
     });

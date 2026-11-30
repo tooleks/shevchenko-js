@@ -35,7 +35,7 @@ http://localhost:3000/nominative
 http://localhost:3000/genitive
 http://localhost:3000/dative
 http://localhost:3000/accusative
-http://localhost:3000/ablative
+http://localhost:3000/instrumental
 http://localhost:3000/locative
 http://localhost:3000/vocative
 http://localhost:3000/gender

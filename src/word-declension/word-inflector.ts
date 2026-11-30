@@ -1,4 +1,9 @@
-import { GrammaticalCase, GrammaticalGender, WordClass } from '../language';
+import {
+  GrammaticalCase,
+  GrammaticalGender,
+  normalizeGrammaticalCase,
+  WordClass,
+} from '../language';
 import { DeclensionRuleInflector } from './declension-rule-inflector';
 import { ApplicationType, DeclensionRule } from './declension-types';
 
@@ -32,7 +37,10 @@ export class WordInflector {
       return word;
     }
 
-    return new DeclensionRuleInflector(matchingRule).inflect(word, params.grammaticalCase);
+    return new DeclensionRuleInflector(matchingRule).inflect(
+      word,
+      normalizeGrammaticalCase(params.grammaticalCase),
+    );
   }
 
   /**
