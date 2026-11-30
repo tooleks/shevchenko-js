@@ -27,7 +27,7 @@ export class DeclensionRuleInflector {
    * Inflects the given word in the given grammatical case using the rule.
    */
   inflect(word: string, grammaticalCase: GrammaticalCase): string {
-    const [commands] = this.rule.grammaticalCases[grammaticalCase];
+    const [commands] = this.rule.grammaticalCases[grammaticalCase] ?? [];
     if (commands) {
       const searchValue = new RegExp(this.rule.pattern.modify, 'gi');
       const inflectedWord = word.replace(searchValue, (match, ...groups) => {
