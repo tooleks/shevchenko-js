@@ -41,7 +41,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -103,7 +103,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -163,7 +163,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -224,7 +224,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -291,7 +291,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -360,7 +360,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -422,7 +422,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -484,7 +484,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -544,7 +544,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -604,7 +604,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -666,7 +666,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -728,7 +728,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -790,7 +790,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -829,7 +829,7 @@
       "genitive": [],
       "dative": [],
       "accusative": [],
-      "ablative": [],
+      "instrumental": [],
       "locative": [],
       "vocative": []
     }

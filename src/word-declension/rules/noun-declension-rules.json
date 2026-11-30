@@ -62,7 +62,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -173,7 +173,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -268,7 +268,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -367,7 +367,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -479,7 +479,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -590,7 +590,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -702,7 +702,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -813,7 +813,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -924,7 +924,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1037,7 +1037,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1132,7 +1132,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -1227,7 +1227,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1338,7 +1338,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1450,7 +1450,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1561,7 +1561,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1672,7 +1672,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1770,7 +1770,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -1866,7 +1866,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -1977,7 +1977,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2088,7 +2088,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2184,7 +2184,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -2279,7 +2279,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2390,7 +2390,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2501,7 +2501,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2622,7 +2622,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2724,7 +2724,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2837,7 +2837,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -2935,7 +2935,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -3015,7 +3015,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -3110,7 +3110,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -3196,7 +3196,7 @@
         }
       ],
       "accusative": [],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -3263,7 +3263,7 @@
         }
       ],
       "accusative": [],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -3336,7 +3336,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -3431,7 +3431,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -3524,7 +3524,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "1": {
             "action": "replace",
@@ -3605,7 +3605,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -3681,7 +3681,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -3764,7 +3764,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -3851,7 +3851,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -3936,7 +3936,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -3994,7 +3994,7 @@
       "genitive": [],
       "dative": [],
       "accusative": [],
-      "ablative": [],
+      "instrumental": [],
       "locative": [],
       "vocative": []
     }
@@ -4021,7 +4021,7 @@
       "genitive": [],
       "dative": [],
       "accusative": [],
-      "ablative": [],
+      "instrumental": [],
       "locative": [],
       "vocative": []
     }
@@ -4073,7 +4073,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -4161,7 +4161,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -4243,7 +4243,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -4328,7 +4328,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -4420,7 +4420,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -4490,7 +4490,7 @@
       "genitive": [],
       "dative": [],
       "accusative": [],
-      "ablative": [],
+      "instrumental": [],
       "locative": [],
       "vocative": []
     }
@@ -4546,7 +4546,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -4641,7 +4641,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -4720,7 +4720,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -4787,7 +4787,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -4878,7 +4878,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -4959,7 +4959,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -5042,7 +5042,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -5121,7 +5121,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -5194,7 +5194,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -5279,7 +5279,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -5359,7 +5359,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -5428,7 +5428,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -5502,7 +5502,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -5587,7 +5587,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -5666,7 +5666,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -5745,7 +5745,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -5841,7 +5841,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -5936,7 +5936,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -6016,7 +6016,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -6095,7 +6095,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -6163,7 +6163,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6236,7 +6236,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6337,7 +6337,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6436,7 +6436,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6514,7 +6514,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "1": {
             "action": "replace",
@@ -6596,7 +6596,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "1": {
             "action": "replace",
@@ -6673,7 +6673,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6746,7 +6746,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6820,7 +6820,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -6887,7 +6887,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -6947,7 +6947,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -7011,7 +7011,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "1": {
             "action": "replace",
@@ -7082,7 +7082,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -7150,7 +7150,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -7210,7 +7210,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -7278,7 +7278,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -7352,7 +7352,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "append",
@@ -7428,7 +7428,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",

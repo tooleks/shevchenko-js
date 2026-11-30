@@ -33,7 +33,7 @@
         }
       ],
       "accusative": [],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -107,7 +107,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -175,7 +175,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -243,7 +243,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -311,7 +311,7 @@
           }
         }
       ],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -372,7 +372,7 @@
         }
       ],
       "accusative": [],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",
@@ -426,7 +426,7 @@
         }
       ],
       "accusative": [],
-      "ablative": [
+      "instrumental": [
         {
           "0": {
             "action": "replace",

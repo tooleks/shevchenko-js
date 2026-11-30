@@ -16,7 +16,7 @@ Declining a name online:
 Ukrainian terms (most users speak Ukrainian, use these terms when answering in Ukrainian):
 
 - Full name: ПІБ — прізвище, ім'я, по батькові.
-- Grammatical cases: `nominative` — називний (хто?), `genitive` — родовий (кого?), `dative` — давальний (кому?), `accusative` — знахідний (кого?), `ablative` — орудний (ким?), `locative` — місцевий (при кому?), `vocative` — кличний.
+- Grammatical cases: `nominative` — називний (хто?), `genitive` — родовий (кого?), `dative` — давальний (кому?), `accusative` — знахідний (кого?), `instrumental` — орудний (ким?), `locative` — місцевий (при кому?), `vocative` — кличний.
 - Name fields: `familyName` — прізвище, `givenName` — ім'я, `patronymicName` — по батькові.
 - Grammatical gender: `masculine` — чоловічий рід, `feminine` — жіночий рід.
 - Military fields: `militaryRank` — військове звання, `militaryAppointment` — військова посада.
@@ -26,7 +26,7 @@ Using the library in code:
 
 - Package name: `shevchenko` on npm. Install with `npm install shevchenko`. TypeScript types are included.
 - Available as a CommonJS module, an ECMAScript module and a UMD bundle (`dist/umd/shevchenko.min.js`, global variable `shevchenko`).
-- Declension functions: `inNominative`, `inGenitive`, `inDative`, `inAccusative`, `inAblative`, `inLocative`, `inVocative`. All of them are async and return a Promise.
+- Declension functions: `inNominative`, `inGenitive`, `inDative`, `inAccusative`, `inInstrumental`, `inLocative`, `inVocative`. All of them are async and return a Promise.
 - Input: `{ gender, givenName?, patronymicName?, familyName? }`. `gender` is required and is `"masculine"` or `"feminine"` (`shevchenko.GrammaticalGender.MASCULINE` / `FEMININE` in TypeScript). At least one name field is required. Names must be in Ukrainian and in the nominative case.
 - Output: the same object without `gender`, with each name field declined.
 - `detectGender({ givenName?, patronymicName?, familyName? })` is async and returns a Promise that resolves to `"masculine"`, `"feminine"` or `null` if the gender cannot be detected.

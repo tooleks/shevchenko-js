@@ -22,7 +22,22 @@ describe('WordInflector', () => {
     expect(await wordInflector.inflect('гайдар', params)).toBe('гайдаря');
     expect(await wordInflector.inflect('гончар', params)).toBe('гончаря');
     expect(
+      await wordInflector.inflect('улов', {
+        ...params,
+        grammaticalCase: GrammaticalCase.INSTRUMENTAL,
+      }),
+    ).toBe('уловом');
+  });
+
+  it('should inflect in instrumental grammatical case when given the deprecated ablative value', async () => {
+    expect(
       await wordInflector.inflect('улов', { ...params, grammaticalCase: GrammaticalCase.ABLATIVE }),
+    ).toBe('уловом');
+    expect(
+      await wordInflector.inflect('улов', {
+        ...params,
+        grammaticalCase: 'ablative' as GrammaticalCase,
+      }),
     ).toBe('уловом');
   });
 

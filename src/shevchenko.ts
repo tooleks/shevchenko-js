@@ -125,11 +125,11 @@ export async function inAccusative<T extends DeclensionInput>(
 }
 
 /**
- * Inflects an anthroponym in ablative grammatical case.
+ * Inflects an anthroponym in instrumental grammatical case.
  *
  * @example
  * ```ts
- * const anthroponym = await shevchenko.inAblative({
+ * const anthroponym = await shevchenko.inInstrumental({
  *   gender: shevchenko.GrammaticalGender.MASCULINE,
  *   givenName: 'Тарас',
  *   patronymicName: 'Григорович',
@@ -138,10 +138,22 @@ export async function inAccusative<T extends DeclensionInput>(
  * ```
  * @throws {InputValidationError} Input validation error.
  */
+export async function inInstrumental<T extends DeclensionInput>(
+  input: T,
+): Promise<DeclensionOutput<T>> {
+  return inGrammaticalCase(GrammaticalCase.INSTRUMENTAL, input);
+}
+
+/**
+ * Inflects an anthroponym in instrumental grammatical case.
+ *
+ * @deprecated Use {@link inInstrumental} instead.
+ * @throws {InputValidationError} Input validation error.
+ */
 export async function inAblative<T extends DeclensionInput>(
   input: T,
 ): Promise<DeclensionOutput<T>> {
-  return inGrammaticalCase(GrammaticalCase.ABLATIVE, input);
+  return inInstrumental(input);
 }
 
 /**

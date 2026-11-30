@@ -6,7 +6,7 @@
       "genitive": "3-го",
       "dative": "3-му",
       "accusative": "3-й",
-      "ablative": "3-м",
+      "instrumental": "3-м",
       "locative": "3-му",
       "vocative": "3-й"
     }
@@ -18,7 +18,7 @@
       "genitive": "1-ї",
       "dative": "1-й",
       "accusative": "1-шу",
-      "ablative": "1-ю",
+      "instrumental": "1-ю",
       "locative": "1-й",
       "vocative": "1-ша"
     }
@@ -30,7 +30,7 @@
       "genitive": "9-ї",
       "dative": "9-й",
       "accusative": "9-у",
-      "ablative": "9-ю",
+      "instrumental": "9-ю",
       "locative": "9-й",
       "vocative": "9-а"
     }
@@ -42,7 +42,7 @@
       "genitive": "3-ї",
       "dative": "3-й",
       "accusative": "3-тю",
-      "ablative": "3-ю",
+      "instrumental": "3-ю",
       "locative": "3-й",
       "vocative": "3-тя"
     }
@@ -54,7 +54,7 @@
       "genitive": "3-ї",
       "dative": "3-й",
       "accusative": "3-ю",
-      "ablative": "3-ю",
+      "instrumental": "3-ю",
       "locative": "3-й",
       "vocative": "3-я"
     }
@@ -66,7 +66,7 @@
       "genitive": "1-го",
       "dative": "1-му",
       "accusative": "1-ше",
-      "ablative": "1-м",
+      "instrumental": "1-м",
       "locative": "1-му",
       "vocative": "1-ше"
     }
@@ -78,7 +78,7 @@
       "genitive": "1-го",
       "dative": "1-му",
       "accusative": "1-е",
-      "ablative": "1-м",
+      "instrumental": "1-м",
       "locative": "1-му",
       "vocative": "1-е"
     }
@@ -90,7 +90,7 @@
       "genitive": "3-го",
       "dative": "3-му",
       "accusative": "3-тє",
-      "ablative": "3-м",
+      "instrumental": "3-м",
       "locative": "3-му",
       "vocative": "3-тє"
     }
@@ -102,7 +102,7 @@
       "genitive": "3-го",
       "dative": "3-му",
       "accusative": "3-є",
-      "ablative": "3-м",
+      "instrumental": "3-м",
       "locative": "3-му",
       "vocative": "3-є"
     }
@@ -114,7 +114,7 @@
       "genitive": "40-ї",
       "dative": "40-й",
       "accusative": "40-ву",
-      "ablative": "40-ю",
+      "instrumental": "40-ю",
       "locative": "40-й",
       "vocative": "40-ва"
     }
@@ -126,7 +126,7 @@
       "genitive": "2-ї",
       "dative": "2-й",
       "accusative": "2-гу",
-      "ablative": "2-ю",
+      "instrumental": "2-ю",
       "locative": "2-й",
       "vocative": "2-га"
     }
@@ -138,7 +138,7 @@
       "genitive": "5-ї",
       "dative": "5-й",
       "accusative": "5-ту",
-      "ablative": "5-ю",
+      "instrumental": "5-ю",
       "locative": "5-й",
       "vocative": "5-та"
     }
@@ -150,7 +150,7 @@
       "genitive": "7-ї",
       "dative": "7-й",
       "accusative": "7-му",
-      "ablative": "7-ю",
+      "instrumental": "7-ю",
       "locative": "7-й",
       "vocative": "7-ма"
     }
@@ -162,7 +162,7 @@
       "genitive": "1000-ї",
       "dative": "1000-й",
       "accusative": "1000-ну",
-      "ablative": "1000-ю",
+      "instrumental": "1000-ю",
       "locative": "1000-й",
       "vocative": "1000-на"
     }
@@ -174,7 +174,7 @@
       "genitive": "40-го",
       "dative": "40-му",
       "accusative": "40-ве",
-      "ablative": "40-м",
+      "instrumental": "40-м",
       "locative": "40-му",
       "vocative": "40-ве"
     }
@@ -186,7 +186,7 @@
       "genitive": "2-го",
       "dative": "2-му",
       "accusative": "2-ге",
-      "ablative": "2-м",
+      "instrumental": "2-м",
       "locative": "2-му",
       "vocative": "2-ге"
     }
@@ -198,7 +198,7 @@
       "genitive": "5-го",
       "dative": "5-му",
       "accusative": "5-те",
-      "ablative": "5-м",
+      "instrumental": "5-м",
       "locative": "5-му",
       "vocative": "5-те"
     }
@@ -210,7 +210,7 @@
       "genitive": "8-го",
       "dative": "8-му",
       "accusative": "8-ме",
-      "ablative": "8-м",
+      "instrumental": "8-м",
       "locative": "8-му",
       "vocative": "8-ме"
     }
@@ -222,7 +222,7 @@
       "genitive": "1000-го",
       "dative": "1000-му",
       "accusative": "1000-не",
-      "ablative": "1000-м",
+      "instrumental": "1000-м",
       "locative": "1000-му",
       "vocative": "1000-не"
     }

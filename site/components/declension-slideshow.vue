@@ -18,7 +18,7 @@ const inflectors: Record<shevchenko.GrammaticalCase, typeof shevchenko.inNominat
   [shevchenko.GrammaticalCase.GENITIVE]: shevchenko.inGenitive,
   [shevchenko.GrammaticalCase.DATIVE]: shevchenko.inDative,
   [shevchenko.GrammaticalCase.ACCUSATIVE]: shevchenko.inAccusative,
-  [shevchenko.GrammaticalCase.ABLATIVE]: shevchenko.inAblative,
+  [shevchenko.GrammaticalCase.INSTRUMENTAL]: shevchenko.inInstrumental,
   [shevchenko.GrammaticalCase.LOCATIVE]: shevchenko.inLocative,
   [shevchenko.GrammaticalCase.VOCATIVE]: shevchenko.inVocative,
 };

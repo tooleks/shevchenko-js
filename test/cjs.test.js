@@ -9,7 +9,7 @@ describe('CJS module', () => {
     expect(shevchenko.inGenitive).toBeDefined();
     expect(shevchenko.inDative).toBeDefined();
     expect(shevchenko.inAccusative).toBeDefined();
-    expect(shevchenko.inAblative).toBeDefined();
+    expect(shevchenko.inInstrumental).toBeDefined();
     expect(shevchenko.inLocative).toBeDefined();
     expect(shevchenko.inVocative).toBeDefined();
     expect(shevchenko.detectGender).toBeDefined();
@@ -35,4 +35,21 @@ describe('CJS module', () => {
       expect(result).toStrictEqual(expected);
     },
   );
+
+  it('should keep the deprecated ablative aliases', async () => {
+    const result = await shevchenko.inAblative({
+      gender: shevchenko.GrammaticalGender.MASCULINE,
+      familyName: 'Шевченко',
+      givenName: 'Тарас',
+      patronymicName: 'Григорович',
+    });
+
+    expect(result).toStrictEqual({
+      familyName: 'Шевченком',
+      givenName: 'Тарасом',
+      patronymicName: 'Григоровичем',
+    });
+    expect(shevchenko.GrammaticalCase.ABLATIVE).toBe(shevchenko.GrammaticalCase.INSTRUMENTAL);
+    expect(Object.values(shevchenko.GrammaticalCase)).toHaveLength(7);
+  });
 });

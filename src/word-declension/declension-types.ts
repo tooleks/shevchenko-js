@@ -23,7 +23,7 @@ export type GrammaticalCases = {
   [GrammaticalCase.GENITIVE]: InflectionCommands[];
   [GrammaticalCase.DATIVE]: InflectionCommands[];
   [GrammaticalCase.ACCUSATIVE]: InflectionCommands[];
-  [GrammaticalCase.ABLATIVE]: InflectionCommands[];
+  [GrammaticalCase.INSTRUMENTAL]: InflectionCommands[];
   [GrammaticalCase.LOCATIVE]: InflectionCommands[];
   [GrammaticalCase.VOCATIVE]: InflectionCommands[];
 };

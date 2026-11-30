@@ -151,7 +151,7 @@ const declensionResults = reactive<DeclensionResults>({
   genitive: null,
   dative: null,
   accusative: null,
-  ablative: null,
+  instrumental: null,
   locative: null,
   vocative: null,
 });
@@ -165,7 +165,7 @@ async function inflect(declensionInput: shevchenko.DeclensionInput): Promise<voi
     genitiveCaseResult,
     dativeCaseResult,
     accusativeCaseResult,
-    ablativeCaseResult,
+    instrumentalCaseResult,
     locativeCaseResult,
     vocativeCaseResult,
   ] = await Promise.all([
@@ -173,7 +173,7 @@ async function inflect(declensionInput: shevchenko.DeclensionInput): Promise<voi
     shevchenko.inGenitive(declensionInput),
     shevchenko.inDative(declensionInput),
     shevchenko.inAccusative(declensionInput),
-    shevchenko.inAblative(declensionInput),
+    shevchenko.inInstrumental(declensionInput),
     shevchenko.inLocative(declensionInput),
     shevchenko.inVocative(declensionInput),
   ]);
@@ -182,7 +182,7 @@ async function inflect(declensionInput: shevchenko.DeclensionInput): Promise<voi
   declensionResults.genitive = genitiveCaseResult;
   declensionResults.dative = dativeCaseResult;
   declensionResults.accusative = accusativeCaseResult;
-  declensionResults.ablative = ablativeCaseResult;
+  declensionResults.instrumental = instrumentalCaseResult;
   declensionResults.locative = locativeCaseResult;
   declensionResults.vocative = vocativeCaseResult;
 }
