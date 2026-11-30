@@ -38,8 +38,13 @@ export class FamilyNameClassifier {
 
     const model = await this.loadModel();
     const input = this.wordTransformer.encode(familyName);
-    const output = await (model.predict(tf.tensor2d([input])) as tf.Tensor).data();
-    familyNameClass = this.familyNameClassTransformer.decode(output);
+    const outputTensor = tf.tidy(() => model.predict(tf.tensor2d([input])) as tf.Tensor);
+    try {
+      const output = await outputTensor.data();
+      familyNameClass = this.familyNameClassTransformer.decode(output);
+    } finally {
+      outputTensor.dispose();
+    }
 
     return familyNameClass;
   }
