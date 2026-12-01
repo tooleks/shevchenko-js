@@ -12,6 +12,7 @@ source wasm/toolchain.env
 TOOLCHAIN_DIR=wasm/.toolchain
 SDK_DIR="$TOOLCHAIN_DIR/wasi-sdk-$WASI_SDK_VERSION"
 QJS_DIR="$TOOLCHAIN_DIR/quickjs-ng-$QUICKJS_NG_VERSION"
+LIBC_LICENSES_DIR="$TOOLCHAIN_DIR/wasi-libc-licenses-$WASI_LIBC_COMMIT"
 OUT_DIR=dist/wasm
 OBJ_DIR="$OUT_DIR/obj"
 BUNDLE="$OUT_DIR/shevchenko.qjs.js"
@@ -47,5 +48,17 @@ mkdir -p "$OBJ_DIR"
   -Wl,-z,stack-size=2097152 \
   -Wl,--strip-debug \
   -o "$OUT_DIR/shevchenko.wasm"
+
+node wasm/scripts/third-party-licenses.mjs \
+  "$BUNDLE" "$OUT_DIR/js-licenses.txt" "$QJS_DIR" "$LIBC_LICENSES_DIR" "$OUT_DIR/THIRD_PARTY_LICENSES.txt"
+
+(
+  cd "$OUT_DIR"
+  if command -v sha256sum > /dev/null; then
+    sha256sum shevchenko.wasm > shevchenko.wasm.sha256
+  else
+    shasum -a 256 shevchenko.wasm > shevchenko.wasm.sha256
+  fi
+)
 
 echo "$OUT_DIR/shevchenko.wasm ($(wc -c < "$OUT_DIR/shevchenko.wasm") bytes)"

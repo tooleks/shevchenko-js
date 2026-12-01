@@ -5,6 +5,7 @@ import json from '@rollup/plugin-json';
 import resolve from '@rollup/plugin-node-resolve';
 import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
+import license from 'rollup-plugin-license';
 import pkg from './package.json';
 
 const banner = `
@@ -100,6 +101,7 @@ export default [
       typescript({ tsconfig: './wasm/tsconfig.json' }),
       resolve(),
       commonjs(),
+      license({ thirdParty: { output: path.resolve(__dirname, './dist/wasm/js-licenses.txt') } }),
     ],
   },
 ];

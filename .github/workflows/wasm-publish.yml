@@ -1,0 +1,68 @@
+name: Publish WebAssembly Module
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v3.6.0
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    concurrency: wasm-publish-${{ inputs.tag }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Check the package version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::The tag $TAG does not match the package version $version."
+            exit 1
+          fi
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.x
+      # No toolchain cache: a release build downloads and verifies the toolchain from scratch.
+      - name: Build WebAssembly module
+        run: |
+          npm ci
+          npm run build:wasm
+      - name: Run tests
+        run: |
+          npm run test:wasm
+          python -m pip install -r wasm/examples/python/requirements.txt
+          python -m pytest wasm/examples/python
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/wasm/shevchenko.wasm
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            dist/wasm/shevchenko.wasm \
+            dist/wasm/shevchenko.wasm.sha256 \
+            dist/wasm/THIRD_PARTY_LICENSES.txt
