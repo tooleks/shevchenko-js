@@ -23,7 +23,9 @@ jobs:
           npm test
 
   publish-npm:
-    needs: build
+    needs: [build, publish-wasm]
+    # Runs when publish-wasm is skipped on a manual run, but not when it fails.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -41,6 +43,17 @@ jobs:
           npm ci
           npm run build
           npm stage publish
+
+  publish-wasm:
+    needs: build
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/wasm-publish.yml
+    with:
+      tag: ${{ github.event.release.tag_name }}
 
   wait-for-approval:
     needs: publish-npm
