@@ -9,6 +9,7 @@
   "scripts": {
     "prebuild": "rm -rf ./dist && ts-node src/word-declension/rules/scripts/build-declension-rules.ts",
     "build": "rollup -c --bundleConfigAsCjs",
+    "build:wasm": "npm run build && ./wasm/build.sh",
     "lint": "eslint --fix ./src",
     "test": "vitest run",
     "predocs": "rm -rf ./docs",

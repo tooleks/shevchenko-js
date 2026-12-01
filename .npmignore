@@ -12,6 +12,10 @@
 # Docker
 /docker
 
+# WebAssembly
+/wasm
+/dist/wasm
+
 # Site
 /docs
 /site

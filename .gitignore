@@ -18,3 +18,6 @@ npm-debug.log
 # Dev
 /.claude
 /.context
+
+# WebAssembly toolchain
+/wasm/.toolchain
