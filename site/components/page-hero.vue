@@ -38,7 +38,11 @@ defineProps({
               <CopyButton :source="installCommand" button-class="hero-install-copy" />
             </div>
 
-            <span v-if="badge" class="hero-badge">{{ badge }}</span>
+            <span
+              v-if="badge"
+              class="badge rounded-pill bg-olive-subtle text-olive-emphasis text-uppercase"
+              >{{ badge }}</span
+            >
 
             <slot name="meta" />
           </div>
@@ -188,17 +192,6 @@ defineProps({
   :deep(.fa-check) {
     color: #16a34a;
   }
-}
-
-.hero-badge {
-  padding: 0.25rem 0.625rem;
-  border-radius: 999px;
-  background: var(--site-olive);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 :slotted(.hero-meta-item) {

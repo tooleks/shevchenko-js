@@ -9,6 +9,7 @@ export default {
     npmUrl: 'https://www.npmjs.com/package/shevchenko',
     gitHubUrl: 'https://github.com/tooleks/shevchenko-js',
     dockerHubUrl: 'https://hub.docker.com/r/tooleks/shevchenko',
+    wasmGuideUrl: 'https://github.com/tooleks/shevchenko-js/tree/main/wasm',
     issuesUrl: 'https://github.com/tooleks/shevchenko-js/issues',
     licenseUrl: 'https://github.com/tooleks/shevchenko-js/blob/main/LICENSE',
     umdBundlePath: '/path/to/shevchenko.min.js',

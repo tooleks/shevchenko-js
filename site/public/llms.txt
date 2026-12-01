@@ -1,6 +1,6 @@
 # shevchenko.js
 
-> Free online tool and open-source JavaScript library for declension of Ukrainian full names (family name, given name and patronymic name) in all seven grammatical cases. Most people use the online tool on the website to decline a full name. Developers use the same library in browsers, Node.js or through an HTTP API.
+> Free online tool and open-source JavaScript library for declension of Ukrainian full names (family name, given name and patronymic name) in all seven grammatical cases. Most people use the online tool on the website to decline a full name. Developers use the same library in browsers, Node.js, through an HTTP API, or from other languages such as Python through a WebAssembly module.
 
 Declining a name online:
 
@@ -31,6 +31,7 @@ Using the library in code:
 - Output: the same object without `gender`, with each name field declined.
 - `detectGender({ givenName?, patronymicName?, familyName? })` is async and returns a Promise that resolves to `"masculine"`, `"feminine"` or `null` if the gender cannot be detected.
 - Invalid input throws `InputValidationError`.
+- Other languages, such as Python, Go or Rust, can use `shevchenko.wasm`, a WebAssembly module attached to every GitHub release. It exports `in_nominative` … `in_vocative` and `detect_gender`, which take and return the same objects as JSON. Download the latest version from `https://github.com/tooleks/shevchenko-js/releases/latest/download/shevchenko.wasm`.
 
 Example:
 
@@ -58,6 +59,8 @@ const vocative = await shevchenko.inVocative({
 - [README](https://raw.githubusercontent.com/tooleks/shevchenko-js/main/README.md): installation, import options and usage examples
 - [API specification](https://shevchenko-js.tooleks.com/api-spec/): full reference of functions, types and parameters
 - [HTTP API](https://raw.githubusercontent.com/tooleks/shevchenko-js/main/docker/README.md): Docker image `tooleks/shevchenko` that runs the library as a web service with `POST /{case}` and `POST /gender` endpoints
+- [WebAssembly module](https://raw.githubusercontent.com/tooleks/shevchenko-js/main/wasm/README.md): `shevchenko.wasm` for Python, Go, Rust and other languages: download, exported functions, JSON format and errors
+- [Python example](https://raw.githubusercontent.com/tooleks/shevchenko-js/main/wasm/examples/python/README.md): a wrapper around `shevchenko.wasm` for wasmtime-py with `in_vocative(...)`-style functions
 - [Military extension](https://github.com/tooleks/shevchenko-ext-military): `shevchenko-ext-military` package that adds declension of military ranks and appointments, registered with `shevchenko.registerExtension(militaryExtension)`
 
 ## Optional

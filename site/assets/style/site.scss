@@ -42,6 +42,8 @@
   --bs-border-radius-lg: var(--site-radius-lg);
   --bs-primary: var(--site-primary);
   --bs-primary-rgb: var(--site-primary-rgb);
+  --bs-primary-bg-subtle: rgba(var(--site-primary-rgb), 0.12);
+  --bs-primary-text-emphasis: var(--site-primary);
   --bs-link-color: var(--site-primary);
   --bs-link-color-rgb: var(--site-primary-rgb);
   --bs-link-hover-color: var(--site-primary-hover);
@@ -259,6 +261,14 @@
     outline: 2px solid var(--site-primary);
     outline-offset: 2px;
   }
+}
+
+.bg-olive-subtle {
+  background-color: rgba(var(--site-olive-rgb), 0.12) !important;
+}
+
+.text-olive-emphasis {
+  color: var(--site-olive) !important;
 }
 
 [data-theme='military'] .site {

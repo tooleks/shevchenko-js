@@ -29,7 +29,11 @@ defineProps({
         <span class="resource-body">
           <span class="resource-title">
             {{ resource.title }}
-            <span v-if="resource.badge" class="resource-badge">{{ resource.badge }}</span>
+            <span
+              v-if="resource.badge"
+              class="badge rounded-pill bg-primary-subtle text-primary-emphasis text-uppercase"
+              >{{ resource.badge }}</span
+            >
             <i
               v-if="resource.isExternal"
               class="fa-solid fa-arrow-up-right-from-square resource-external"
@@ -106,17 +110,6 @@ defineProps({
   gap: 0.375rem;
   color: var(--site-ink);
   font-weight: 650;
-}
-
-.resource-badge {
-  padding: 0.125rem 0.375rem;
-  border-radius: 999px;
-  background: rgba(var(--site-olive-rgb), 0.12);
-  color: var(--site-olive);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .resource-external {

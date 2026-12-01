@@ -17,6 +17,11 @@ JavaScript library for the declension of Ukrainian personal names.
 
 * [Military extension](https://github.com/tooleks/shevchenko-ext-military) — declension of Ukrainian military ranks and appointments
 
+## Other platforms
+
+* [HTTP API](https://hub.docker.com/r/tooleks/shevchenko) — a Docker image that runs the library as a web service
+* [WebAssembly](https://github.com/tooleks/shevchenko-js/tree/main/wasm) — a module for Python, Go, Rust and other languages
+
 ## User guide
 
 ### Installation
@@ -101,11 +106,3 @@ async function main() {
 
 main().catch((error) => console.error(error));
 ```
-
-#### Using the HTTP API
-
-The library is also available as an HTTP API. See the [tooleks/shevchenko](https://hub.docker.com/r/tooleks/shevchenko) Docker image for setup instructions.
-
-#### Using WebAssembly
-
-The library is also available as a WebAssembly module for other languages, such as Python, Go or Rust. Download `shevchenko.wasm` from the [latest release](https://github.com/tooleks/shevchenko-js/releases/latest) and see the [WebAssembly guide](https://github.com/tooleks/shevchenko-js/tree/main/wasm) for how to call it.
