@@ -31,7 +31,7 @@ Using the library in code:
 - Output: the same object without `gender`, with each name field declined.
 - `detectGender({ givenName?, patronymicName?, familyName? })` is async and returns a Promise that resolves to `"masculine"`, `"feminine"` or `null` if the gender cannot be detected.
 - Invalid input throws `InputValidationError`.
-- Other languages, such as Python, Go or Rust, can use `shevchenko.wasm`, a WebAssembly module attached to every GitHub release. It exports `in_nominative` … `in_vocative` and `detect_gender`, which take and return the same objects as JSON. Download the latest version from `https://github.com/tooleks/shevchenko-js/releases/latest/download/shevchenko.wasm`.
+- Other languages, such as Python, Go or Rust, can use `shevchenko.wasm`, a WebAssembly module attached to every GitHub release. It exports `in_nominative` … `in_vocative` and `detect_gender`, which take and return the same objects as JSON, and `load_extension`, which loads an extension bundled as one ES module. Download the latest version from `https://github.com/tooleks/shevchenko-js/releases/latest/download/shevchenko.wasm`.
 
 Example:
 

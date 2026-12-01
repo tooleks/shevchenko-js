@@ -59,6 +59,7 @@ The module is a [WASI](https://wasi.dev) preview 1 reactor: it has no `main` fun
 | `abi_version` | `() -> i32` | The version of this interface, see [Versioning](#versioning) |
 | `version` | `() -> i32` | Puts the library version into the result, e.g. `"3.6.0"` |
 | `init` | `() -> i32` | Loads the library ahead of the first call. Optional |
+| `load_extension` | `(ptr: i32, len: i32) -> i32` | Loads an extension, see [Extensions](#extensions) |
 
 The declension functions and `detect_gender` take a JSON document and return a [status code](#errors). Their result is a JSON document too.
 
@@ -148,6 +149,69 @@ On an error, the result is a JSON object with the error's `name` and `message`. 
 Branch on the status code, not on `name`. The messages of the library's validation errors match the ones the JavaScript API throws.
 
 A trap, for example a memory access out of bounds, means a bug in the module or in the wrapper, such as a wrong address. After a trap, the instance is broken: drop it and create a new one.
+
+## Extensions
+
+Extensions add fields that the module declines together with the name, for example military ranks. The module contains none of them: load an extension into an instance with `load_extension`.
+
+### Extension format
+
+An extension is the source code of one ES module whose default export is the extension factory, the same function that `registerExtension` takes in JavaScript.
+
+```js
+import { WordClass } from 'shevchenko';
+
+export default ({ wordInflector }) => ({
+  fieldNames: ['occupation'],
+  async afterInflect(grammaticalCase, input) {
+    if (input.occupation == null) {
+      return {};
+    }
+    const occupation = await wordInflector.inflect(input.occupation, {
+      grammaticalCase,
+      gender: input.gender,
+      wordClass: WordClass.NOUN,
+    });
+    return { occupation };
+  },
+});
+```
+
+* `import ... from 'shevchenko'` gives the library inside the module, with the same exports as the npm package and a default export.
+* The module can import nothing else. Bundle the extension into one file, with `shevchenko` as an external module.
+* Use a version of the extension that supports the module's version. The extension's `peerDependencies` say which.
+
+### Loading an extension
+
+Call `load_extension` like the other functions, with the module's source code as the input instead of JSON. The result lists the fields the extension adds.
+
+```json
+{"fieldNames": ["occupation"]}
+```
+
+After that, the declension functions take these fields in the input and return them in the output.
+
+```json
+{"gender": "masculine", "givenName": "Тарас", "occupation": "письменник"}
+```
+
+```json
+{"givenName": "Тарасом", "occupation": "письменником"}
+```
+
+* An extension works for the calls after it is loaded, in this instance only. Load your extensions into every instance you create, including the one that replaces an instance after a trap.
+* Load each extension once. There is no way to unload one: create a new instance instead.
+* Extensions run in the order they were loaded. If two of them return the same field, the output has the value of the later one.
+
+### Extension errors
+
+If the extension cannot be loaded, `load_extension` returns status `1` and nothing is registered, so the instance keeps working. This happens when the module has a syntax error, imports something other than `shevchenko`, throws while it runs, has no default export that is a function, or when the factory throws or returns something other than `{ fieldNames, afterInflect? }`. The error has a `stack` when it points to the extension's code.
+
+If an extension throws during a declension call, the call returns status `2`. The `stack` shows the extension as `extension-<n>.js`, where `n` counts the calls of `load_extension` in the instance, failed ones included.
+
+### Trust
+
+An extension runs inside the module, without access to files, the network or other processes. It can still change any result of the instance it is loaded into, so load only extensions you trust, and check their checksums when their authors publish them. An extension can also loop forever or use a lot of memory: limit the instance with your host's limits, for example fuel or epoch interruption in wasmtime, and treat a trap like any other trap.
 
 ## Usage notes
 

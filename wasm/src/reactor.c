@@ -26,8 +26,12 @@ extern const uint8_t shevchenko_bytecode[];
 static JSRuntime *rt;
 static JSContext *ctx;
 static JSValue invoke_fn;
+static JSValue load_extension_fn;
+static JSValue library_module_source_fn;
+static JSValue extension_error_fn;
 static bool initialized;
 static char *init_error;
+static int extension_count;
 
 static const char out_of_memory_error[] = "{\"name\":\"InternalError\",\"message\":\"Out of memory.\"}";
 static char *result;
@@ -71,14 +75,19 @@ static int32_t set_result_from_js_string(int32_t status, JSValueConst value)
 }
 
 /* Serializes {name, message, stack} of a thrown value into the result buffer. */
-static int32_t set_error_from_js(JSValueConst error)
+static int32_t set_error_from_js(int32_t status, JSValueConst error)
 {
     JSValue obj = JS_NewObject(ctx);
     if (JS_IsError(error)) {
         JS_SetPropertyStr(ctx, obj, "name", JS_GetPropertyStr(ctx, error, "name"));
         JS_SetPropertyStr(ctx, obj, "message", JS_GetPropertyStr(ctx, error, "message"));
         JSValue stack = JS_GetPropertyStr(ctx, error, "stack");
-        if (JS_IsString(stack))
+        size_t stack_len = 0;
+        if (JS_IsString(stack)) {
+            const char *s = JS_ToCStringLen(ctx, &stack_len, stack);
+            JS_FreeCString(ctx, s);
+        }
+        if (stack_len > 0)
             JS_SetPropertyStr(ctx, obj, "stack", stack);
         else
             JS_FreeValue(ctx, stack);
@@ -87,18 +96,18 @@ static int32_t set_error_from_js(JSValueConst error)
         JS_SetPropertyStr(ctx, obj, "message", JS_ToString(ctx, error));
     }
     JSValue json = JS_JSONStringify(ctx, obj, JS_UNDEFINED, JS_UNDEFINED);
-    int32_t status = JS_IsString(json)
-        ? set_result_from_js_string(STATUS_INTERNAL_ERROR, json)
+    status = JS_IsString(json)
+        ? set_result_from_js_string(status, json)
         : set_result(STATUS_INTERNAL_ERROR, out_of_memory_error, sizeof(out_of_memory_error) - 1);
     JS_FreeValue(ctx, json);
     JS_FreeValue(ctx, obj);
     return status;
 }
 
-static int32_t set_error_from_exception(void)
+static int32_t set_error_from_exception(int32_t status)
 {
     JSValue exception = JS_GetException(ctx);
-    int32_t status = set_error_from_js(exception);
+    status = set_error_from_js(status, exception);
     JS_FreeValue(ctx, exception);
     return status;
 }
@@ -115,6 +124,40 @@ static void run_pending_jobs(void)
     }
 }
 
+/* Extensions may import 'shevchenko', which resolves to the library bundled into this module. */
+static JSModuleDef *load_module(JSContext *module_ctx, const char *module_name, void *opaque)
+{
+    (void)opaque;
+    if (strcmp(module_name, "shevchenko") != 0) {
+        char message[512];
+        snprintf(message, sizeof(message),
+                 "An extension can import only 'shevchenko', not '%s'. Bundle its other modules into one file.",
+                 module_name);
+        JSValue arg = JS_NewString(module_ctx, message);
+        JSValue error = JS_Call(module_ctx, extension_error_fn, JS_UNDEFINED, 1, &arg);
+        JS_FreeValue(module_ctx, arg);
+        if (!JS_IsException(error))
+            JS_Throw(module_ctx, error);
+        return NULL;
+    }
+
+    JSValue source = JS_Call(module_ctx, library_module_source_fn, JS_UNDEFINED, 0, NULL);
+    if (JS_IsException(source))
+        return NULL;
+    size_t len;
+    const char *s = JS_ToCStringLen(module_ctx, &len, source);
+    JS_FreeValue(module_ctx, source);
+    if (!s)
+        return NULL;
+    JSValue module = JS_Eval(module_ctx, s, len, "shevchenko", JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+    JS_FreeCString(module_ctx, s);
+    if (JS_IsException(module))
+        return NULL;
+    JSModuleDef *m = JS_VALUE_GET_PTR(module);
+    JS_FreeValue(module_ctx, module);
+    return m;
+}
+
 static int32_t initialize(void)
 {
     rt = JS_NewRuntime();
@@ -125,18 +168,18 @@ static int32_t initialize(void)
 
     JSValue module = JS_ReadObject(ctx, shevchenko_bytecode, shevchenko_bytecode_size, JS_READ_OBJ_BYTECODE);
     if (JS_IsException(module))
-        return set_error_from_exception();
+        return set_error_from_exception(STATUS_INTERNAL_ERROR);
     if (JS_ResolveModule(ctx, module) < 0) {
         JS_FreeValue(ctx, module);
-        return set_error_from_exception();
+        return set_error_from_exception(STATUS_INTERNAL_ERROR);
     }
     JSValue evaluated = JS_EvalFunction(ctx, module);
     if (JS_IsException(evaluated))
-        return set_error_from_exception();
+        return set_error_from_exception(STATUS_INTERNAL_ERROR);
     run_pending_jobs();
     if (JS_PromiseState(ctx, evaluated) == JS_PROMISE_REJECTED) {
         JSValue reason = JS_PromiseResult(ctx, evaluated);
-        int32_t status = set_error_from_js(reason);
+        int32_t status = set_error_from_js(STATUS_INTERNAL_ERROR, reason);
         JS_FreeValue(ctx, reason);
         JS_FreeValue(ctx, evaluated);
         return status;
@@ -144,11 +187,19 @@ static int32_t initialize(void)
     JS_FreeValue(ctx, evaluated);
 
     JSValue global = JS_GetGlobalObject(ctx);
-    invoke_fn = JS_GetPropertyStr(ctx, global, "__shevchenkoInvoke");
+    JSValue bundle = JS_GetPropertyStr(ctx, global, "__shevchenko");
     JS_FreeValue(ctx, global);
-    if (!JS_IsFunction(ctx, invoke_fn))
+    invoke_fn = JS_GetPropertyStr(ctx, bundle, "invoke");
+    load_extension_fn = JS_GetPropertyStr(ctx, bundle, "loadExtension");
+    library_module_source_fn = JS_GetPropertyStr(ctx, bundle, "libraryModuleSource");
+    extension_error_fn = JS_GetPropertyStr(ctx, bundle, "extensionError");
+    JS_FreeValue(ctx, bundle);
+    if (!JS_IsFunction(ctx, invoke_fn) || !JS_IsFunction(ctx, load_extension_fn) ||
+        !JS_IsFunction(ctx, library_module_source_fn) || !JS_IsFunction(ctx, extension_error_fn))
         return set_static_error(STATUS_INTERNAL_ERROR,
-                                "{\"name\":\"InternalError\",\"message\":\"The bundle did not register __shevchenkoInvoke.\"}");
+                                "{\"name\":\"InternalError\",\"message\":\"The bundle did not register __shevchenko.\"}");
+
+    JS_SetModuleLoaderFunc(rt, NULL, load_module, NULL);
     return STATUS_OK;
 }
 
@@ -204,6 +255,22 @@ static bool is_valid_utf8(const uint8_t *s, size_t len)
     return true;
 }
 
+/* Reads the [status, body] pair that the bundle's functions return into the result buffer. */
+static int32_t set_result_from_pair(JSValueConst pair)
+{
+    JSValue status_value = JS_GetPropertyUint32(ctx, pair, 0);
+    JSValue body = JS_GetPropertyUint32(ctx, pair, 1);
+    int32_t status;
+    if (JS_ToInt32(ctx, &status, status_value) < 0 || !JS_IsString(body))
+        status = set_static_error(STATUS_INTERNAL_ERROR,
+                                  "{\"name\":\"InternalError\",\"message\":\"Malformed result from the bundle.\"}");
+    else
+        status = set_result_from_js_string(status, body);
+    JS_FreeValue(ctx, status_value);
+    JS_FreeValue(ctx, body);
+    return status;
+}
+
 static int32_t invoke(const char *function_name, const uint8_t *input, size_t len)
 {
     int32_t status = ensure_initialized();
@@ -221,7 +288,7 @@ static int32_t invoke(const char *function_name, const uint8_t *input, size_t le
     JS_FreeValue(ctx, args[0]);
     JS_FreeValue(ctx, args[1]);
     if (JS_IsException(promise))
-        return set_error_from_exception();
+        return set_error_from_exception(STATUS_INTERNAL_ERROR);
 
     /* The library's API is async, so the call is complete only once the job queue is drained. */
     run_pending_jobs();
@@ -229,18 +296,9 @@ static int32_t invoke(const char *function_name, const uint8_t *input, size_t le
     JSPromiseStateEnum state = JS_PromiseState(ctx, promise);
     JSValue value = JS_PromiseResult(ctx, promise);
     if (state == JS_PROMISE_FULFILLED) {
-        JSValue status_value = JS_GetPropertyUint32(ctx, value, 0);
-        JSValue body = JS_GetPropertyUint32(ctx, value, 1);
-        int32_t js_status;
-        if (JS_ToInt32(ctx, &js_status, status_value) < 0 || !JS_IsString(body))
-            status = set_static_error(STATUS_INTERNAL_ERROR,
-                                      "{\"name\":\"InternalError\",\"message\":\"Malformed result from the bundle.\"}");
-        else
-            status = set_result_from_js_string(js_status, body);
-        JS_FreeValue(ctx, status_value);
-        JS_FreeValue(ctx, body);
+        status = set_result_from_pair(value);
     } else if (state == JS_PROMISE_REJECTED) {
-        status = set_error_from_js(value);
+        status = set_error_from_js(STATUS_INTERNAL_ERROR, value);
     } else {
         status = set_static_error(STATUS_INTERNAL_ERROR,
                                   "{\"name\":\"InternalError\",\"message\":\"The call did not settle.\"}");
@@ -294,6 +352,65 @@ int32_t shevchenko_init(void)
     int32_t status = ensure_initialized();
     if (status == STATUS_OK)
         clear_result();
+    return status;
+}
+
+/* Errors here come from the extension, so they are invalid input. */
+EXPORT(load_extension)
+int32_t shevchenko_load_extension(const uint8_t *source, size_t len)
+{
+    int32_t status = ensure_initialized();
+    if (status != STATUS_OK)
+        return status;
+    if (!is_valid_utf8(source, len))
+        return set_static_error(STATUS_INVALID_INPUT,
+                                "{\"name\":\"EncodingError\",\"message\":\"The input is not valid UTF-8.\"}");
+
+    /* JS_Eval reads the source up to a terminating zero byte, which the host's buffer does not have. */
+    char *code = malloc(len + 1);
+    if (!code)
+        return set_result(STATUS_INTERNAL_ERROR, out_of_memory_error, sizeof(out_of_memory_error) - 1);
+    memcpy(code, source, len);
+    code[len] = '\0';
+    char module_name[32];
+    snprintf(module_name, sizeof(module_name), "extension-%d.js", ++extension_count);
+    JSValue module = JS_Eval(ctx, code, len, module_name, JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+    free(code);
+    if (JS_IsException(module))
+        return set_error_from_exception(STATUS_INVALID_INPUT);
+    JSModuleDef *m = JS_VALUE_GET_PTR(module);
+    if (JS_ResolveModule(ctx, module) < 0) {
+        JS_FreeValue(ctx, module);
+        return set_error_from_exception(STATUS_INVALID_INPUT);
+    }
+    JSValue evaluated = JS_EvalFunction(ctx, module);
+    if (JS_IsException(evaluated))
+        return set_error_from_exception(STATUS_INVALID_INPUT);
+    run_pending_jobs();
+    JSPromiseStateEnum state = JS_PromiseState(ctx, evaluated);
+    if (state == JS_PROMISE_REJECTED) {
+        JSValue reason = JS_PromiseResult(ctx, evaluated);
+        status = set_error_from_js(STATUS_INVALID_INPUT, reason);
+        JS_FreeValue(ctx, reason);
+        JS_FreeValue(ctx, evaluated);
+        return status;
+    }
+    JS_FreeValue(ctx, evaluated);
+    if (state == JS_PROMISE_PENDING)
+        return set_static_error(STATUS_INVALID_INPUT,
+                                "{\"name\":\"ExtensionError\",\"message\":\"The extension module did not finish loading.\"}");
+
+    JSValue namespace = JS_GetModuleNamespace(ctx, m);
+    if (JS_IsException(namespace))
+        return set_error_from_exception(STATUS_INTERNAL_ERROR);
+    JSValue factory = JS_GetPropertyStr(ctx, namespace, "default");
+    JS_FreeValue(ctx, namespace);
+    JSValue pair = JS_Call(ctx, load_extension_fn, JS_UNDEFINED, 1, &factory);
+    JS_FreeValue(ctx, factory);
+    if (JS_IsException(pair))
+        return set_error_from_exception(STATUS_INTERNAL_ERROR);
+    status = set_result_from_pair(pair);
+    JS_FreeValue(ctx, pair);
     return status;
 }
 

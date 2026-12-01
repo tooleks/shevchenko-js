@@ -1,7 +1,9 @@
 import './quickjs-shims';
 import './quickjs-platform';
+import * as library from '../../src';
 import {
   detectGender,
+  ExtensionFactory,
   inAccusative,
   inDative,
   inGenitive,
@@ -10,6 +12,8 @@ import {
   inNominative,
   InputValidationError,
   inVocative,
+  registerExtension,
+  ShevchenkoExtension,
 } from '../../src';
 
 const enum Status {
@@ -28,6 +32,16 @@ const functions: Record<string, (input: never) => Promise<unknown>> = {
   in_vocative: inVocative,
   detect_gender: detectGender,
 };
+
+class ExtensionError extends Error {
+  override name = 'ExtensionError';
+
+  constructor(message: string) {
+    super(message);
+    // The stack would show only the bundle's code, which does not help the extension's author.
+    this.stack = '';
+  }
+}
 
 // Hosts often serialize a missing value as null, while the library only accepts a missing field.
 function withoutNullFields(input: unknown): unknown {
@@ -69,4 +83,60 @@ async function invoke(functionName: string, json: string): Promise<[Status, stri
   }
 }
 
-(globalThis as unknown as { __shevchenkoInvoke: typeof invoke }).__shevchenkoInvoke = invoke;
+// The source of the 'shevchenko' module that extensions import: the library bundled into this module.
+function libraryModuleSource(): string {
+  const names = Object.keys(library);
+  return [
+    'const library = globalThis.__shevchenko.library;',
+    'export default library;',
+    `export const { ${names.join(', ')} } = library;`,
+  ].join('\n');
+}
+
+function isExtension(value: unknown): value is ShevchenkoExtension {
+  if (typeof value !== 'object' || value == null) {
+    return false;
+  }
+  const { fieldNames, afterInflect } = value as Record<string, unknown>;
+  return (
+    Array.isArray(fieldNames) &&
+    fieldNames.every((fieldName) => typeof fieldName === 'string') &&
+    (afterInflect === undefined || typeof afterInflect === 'function')
+  );
+}
+
+function loadExtension(factory: unknown): [Status, string] {
+  if (typeof factory !== 'function') {
+    const error = new ExtensionError(
+      'The default export of the extension must be a function that creates the extension.',
+    );
+    return [Status.InvalidInput, describeError(error, false)];
+  }
+
+  let extension: ShevchenkoExtension | undefined;
+  try {
+    // The check runs inside the factory that registerExtension calls, so a wrong result is not registered.
+    registerExtension((context) => {
+      const created: unknown = (factory as ExtensionFactory)(context);
+      if (!isExtension(created)) {
+        throw new ExtensionError(
+          'The extension factory must return { fieldNames: string[], afterInflect?: function }.',
+        );
+      }
+      extension = created;
+      return created;
+    });
+  } catch (error) {
+    return [Status.InvalidInput, describeError(error, true)];
+  }
+
+  return [Status.Ok, JSON.stringify({ fieldNames: extension?.fieldNames ?? [] })];
+}
+
+(globalThis as unknown as { __shevchenko: unknown }).__shevchenko = {
+  invoke,
+  library,
+  libraryModuleSource,
+  loadExtension,
+  extensionError: (message: string) => new ExtensionError(message),
+};
