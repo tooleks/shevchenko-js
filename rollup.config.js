@@ -19,6 +19,20 @@ const banner = `
  */
 `;
 
+const customTfjsBackends = () =>
+  alias({
+    entries: [
+      {
+        find: /@tensorflow\/tfjs-backend-cpu$/,
+        replacement: path.resolve(__dirname, './vendor/tfjs/custom_tfjs_backend_cpu.js'),
+      },
+      {
+        find: /@tensorflow\/tfjs-backend-webgl$/,
+        replacement: path.resolve(__dirname, './vendor/tfjs/custom_tfjs_backend_webgl.js'),
+      },
+    ],
+  });
+
 export default [
   {
     input: './src/index.ts',
@@ -31,18 +45,7 @@ export default [
       sourcemap: false,
     },
     plugins: [
-      alias({
-        entries: [
-          {
-            find: /@tensorflow\/tfjs-backend-cpu$/,
-            replacement: path.resolve(__dirname, './vendor/tfjs/custom_tfjs_backend_cpu.js'),
-          },
-          {
-            find: /@tensorflow\/tfjs-backend-webgl$/,
-            replacement: path.resolve(__dirname, './vendor/tfjs/custom_tfjs_backend_webgl.js'),
-          },
-        ],
-      }),
+      customTfjsBackends(),
       json(),
       typescript({ tsconfig: './tsconfig.module.json', target: 'ES2015' }),
       resolve(),
@@ -82,5 +85,21 @@ export default [
       }),
     ],
     external: Object.getOwnPropertyNames(pkg.dependencies),
+  },
+  {
+    input: './wasm/src/entry.ts',
+    output: {
+      file: './dist/wasm/shevchenko.qjs.js',
+      format: 'es',
+      banner: banner.trim(),
+      sourcemap: false,
+    },
+    plugins: [
+      customTfjsBackends(),
+      json(),
+      typescript({ tsconfig: './wasm/tsconfig.json' }),
+      resolve(),
+      commonjs(),
+    ],
   },
 ];
