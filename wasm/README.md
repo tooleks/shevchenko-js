@@ -2,7 +2,7 @@
 
 `shevchenko.wasm` is shevchenko.js built as a WebAssembly module. It lets other languages, such as Python, Go, Rust or PHP, decline Ukrainian personal names without Node.js. The module contains the [QuickJS-NG](https://github.com/quickjs-ng/quickjs) engine and the library compiled to its bytecode, so it gives the same results as the npm package of the same version.
 
-The module is an interpreter inside WebAssembly, so it is much slower than the npm package in Node.js. In JavaScript, use the npm package.
+The module is an interpreter inside WebAssembly, so it is 15–30 times slower than the npm package in Node.js (see [Performance](#performance)). In JavaScript, use the npm package.
 
 ## Download
 
@@ -164,6 +164,18 @@ An instance handles one call at a time, so do not call it from several threads a
 ### Memory
 
 An instance uses about 5 MB of memory, and it does not grow with the number of calls. The module sets no memory limit of its own. To limit it, use your host's limits, for example `StoreLimits` in wasmtime, and treat a trap from the limit like any other trap.
+
+### Performance
+
+The time of one call, measured with version 3.5.1 on one machine, one call at a time.
+
+| | npm package in Node.js | `shevchenko.wasm` in Node.js | `shevchenko.wasm` in Python |
+| --- | --- | --- | --- |
+| Full name | 0.4 ms | 6 ms | 8 ms |
+| Given name only | 0.03 ms | 0.5 ms | 0.7 ms |
+| Start, until the first result | 100 ms | 45 ms | 370 ms |
+
+Most of the time goes to family names: a small neural network decides how to decline each of them. In Python, the start includes compiling the module, which happens once per process.
 
 ## Versioning
 
