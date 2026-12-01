@@ -125,6 +125,24 @@ def test_recovers_after_a_crash(monkeypatch):
     assert sh.in_vocative(**TARAS).given_name == "Тарасе"
 
 
+def test_starts_a_new_instance_when_out_of_memory():
+    sh = Shevchenko(WASM_PATH)
+    sh.in_vocative(**TARAS)
+    instance = sh._instance
+    exports = instance._exports
+
+    class OutOfMemory:
+        def __getitem__(self, name):
+            return (lambda store, size: 0) if name == "alloc" else exports[name]
+
+    instance._exports = OutOfMemory()
+    with pytest.raises(ShevchenkoRuntimeError, match="out of memory"):
+        sh.in_vocative(**TARAS)
+
+    assert sh.in_vocative(**TARAS).given_name == "Тарасе"
+    assert sh._instance is not instance
+
+
 def test_rejects_an_unsupported_abi_version(monkeypatch):
     monkeypatch.setattr(shevchenko_wasm, "ABI_VERSION", 2)
 

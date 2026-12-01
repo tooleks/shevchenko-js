@@ -68,7 +68,7 @@ The declension functions and `detect_gender` take a JSON document and return a [
 WebAssembly functions only take and return numbers, so JSON travels through the module's memory.
 
 1. Encode the input JSON as UTF-8, without a terminating zero byte.
-2. Call `alloc` with its length in bytes and copy the bytes to the returned address.
+2. Call `alloc` with its length in bytes and copy the bytes to the returned address. If `alloc` returns 0, the module is out of memory: do not write anything, drop the instance and create a new one.
 3. Call the function with the address and the length, and keep the returned status code.
 4. Call `free` with the address.
 5. Read `result_len()` bytes at `result_ptr()`, and decode them as UTF-8 JSON.
@@ -80,6 +80,7 @@ assert instance.abi_version() == 1
 
 input = utf8('{"gender":"masculine","givenName":"Тарас","familyName":"Шевченко"}')
 ptr = instance.alloc(length(input))
+assert ptr != 0  # out of memory
 instance.memory[ptr : ptr + length(input)] = input
 status = instance.in_vocative(ptr, length(input))
 instance.free(ptr)
@@ -177,7 +178,7 @@ export default ({ wordInflector }) => ({
 });
 ```
 
-* `import ... from 'shevchenko'` gives the library inside the module, with the same exports as the npm package and a default export.
+* `import ... from 'shevchenko'` gives the library inside the module, with the same exports as the npm package except `registerExtension`, and a default export.
 * The module can import nothing else. Bundle the extension into one file, with `shevchenko` as an external module.
 * Use a version of the extension that supports the module's version. The extension's `peerDependencies` say which.
 
@@ -205,7 +206,7 @@ After that, the declension functions take these fields in the input and return t
 
 ### Extension errors
 
-If the extension cannot be loaded, `load_extension` returns status `1` and nothing is registered, so the instance keeps working. This happens when the module has a syntax error, imports something other than `shevchenko`, throws while it runs, has no default export that is a function, or when the factory throws or returns something other than `{ fieldNames, afterInflect? }`. The error has a `stack` when it points to the extension's code.
+If the extension cannot be loaded, `load_extension` returns status `1` and nothing is registered, so the instance keeps working. This happens when the module has a syntax error, imports something other than `shevchenko`, throws while it runs, has no default export that is a function, or when the factory throws or returns something other than `{ fieldNames, afterInflect? }`. The error has a `stack` when it points to the extension's code. If the extension fails after its imports are resolved, that is, on a name that `shevchenko` does not export, while its code runs or in the factory, its compiled module stays in the instance's memory, so do not retry a broken extension in a loop.
 
 If an extension throws during a declension call, the call returns status `2`. The `stack` shows the extension as `extension-<n>.js`, where `n` counts the calls of `load_extension` in the instance, failed ones included.
 
@@ -227,7 +228,7 @@ An instance handles one call at a time, so do not call it from several threads a
 
 ### Memory
 
-An instance uses about 5 MB of memory, and it does not grow with the number of calls. The module sets no memory limit of its own. To limit it, use your host's limits, for example `StoreLimits` in wasmtime, and treat a trap from the limit like any other trap.
+An instance uses about 5 MB of memory, and it does not grow with the number of calls. Loaded extensions add to it, and so does every `load_extension` call that fails after the extension's imports are resolved: its compiled module stays in memory until the instance is replaced. The module sets no memory limit of its own. To limit it, use your host's limits, for example `StoreLimits` in wasmtime, and treat a trap from the limit like any other trap.
 
 ### Performance
 

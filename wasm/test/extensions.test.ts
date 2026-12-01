@@ -100,6 +100,21 @@ describe('WebAssembly extension errors', () => {
     ],
     ['a relative import', "import x from './x.js'; export default x;", 'ExtensionError'],
     [
+      'an import of an earlier extension',
+      "import x from 'extension-1.js'; export default x;",
+      'ExtensionError',
+    ],
+    [
+      'an import of the bundle',
+      "import x from 'shevchenko.js'; export default x;",
+      'ExtensionError',
+    ],
+    [
+      'an import of registerExtension',
+      "import { registerExtension } from 'shevchenko'; export default registerExtension;",
+      'SyntaxError',
+    ],
+    [
       'an import missing from shevchenko',
       "import { Nope } from 'shevchenko'; export default Nope;",
       'SyntaxError',
@@ -108,6 +123,11 @@ describe('WebAssembly extension errors', () => {
       'an error while the module runs',
       'throw new RangeError("boom"); export default 1;',
       'RangeError',
+    ],
+    [
+      'a thrown value that cannot be converted to a string',
+      'throw Object.create(null); export default 1;',
+      'Error',
     ],
     ['no default export', 'export const factory = () => ({ fieldNames: [] });', 'ExtensionError'],
     [
@@ -119,6 +139,11 @@ describe('WebAssembly extension errors', () => {
       'a factory that throws',
       'export default () => { throw new TypeError("boom"); };',
       'TypeError',
+    ],
+    [
+      'a factory that throws a value that cannot be converted to a string',
+      'export default () => { throw Object.create(null); };',
+      'Error',
     ],
     [
       'field names that are not an array',
@@ -141,6 +166,8 @@ describe('WebAssembly extension errors', () => {
       'ExtensionError',
     ],
   ])('should reject %s and keep the instance working', ([, source, name]) => {
+    host.call('load_extension', 'export default () => ({ fieldNames: [] });');
+
     const { status, body } = host.call('load_extension', source);
 
     expect(status).toBe(1);
@@ -155,6 +182,73 @@ describe('WebAssembly extension errors', () => {
 
     expect(status).toBe(1);
     expect(JSON.parse(body).name).toBe('EncodingError');
+  });
+
+  it('should name a forbidden import as the extension writes it', () => {
+    const { body } = host.call('load_extension', "import x from './sub/x.js'; export default x;");
+
+    expect(JSON.parse(body).message).toContain("'./sub/x.js'");
+  });
+
+  it('should register nothing when an extension fails after reaching the library', () => {
+    const source = `
+      import shevchenko from 'shevchenko';
+      const ghost = () => ({ fieldNames: [], afterInflect: async () => { throw new Error('ghost'); } });
+      shevchenko.registerExtension?.(ghost);
+      globalThis.__shevchenko?.library?.registerExtension?.(ghost);
+      throw new Error('boom');`;
+
+    expect(host.call('load_extension', source).status).toBe(1);
+    expect(host.callJson('in_vocative', writer)).toStrictEqual({ givenName: 'Тарасе' });
+  });
+
+  it('should hide the internals of the module from extensions', () => {
+    const source = `
+      import shevchenko from 'shevchenko';
+      export default () => ({
+        fieldNames: [typeof globalThis.__shevchenko, typeof shevchenko.registerExtension],
+      });`;
+
+    expect(host.call('load_extension', source).body).toBe(
+      '{"fieldNames":["undefined","undefined"]}',
+    );
+  });
+
+  it('should reject an import of shevchenko with import attributes', () => {
+    const { status, body } = host.call(
+      'load_extension',
+      "import x from 'shevchenko' with { type: 'json' }; export default x;",
+    );
+
+    expect(status).toBe(1);
+    expect(JSON.parse(body).name).toBe('ExtensionError');
+  });
+
+  it('should report a thrown value that cannot be converted to a string', () => {
+    host.call(
+      'load_extension',
+      'export default () => ({ fieldNames: [], afterInflect: async () => { throw Object.create(null); } });',
+    );
+
+    const { status, body } = host.call('in_vocative', writer);
+
+    expect(status).toBe(2);
+    expect(JSON.parse(body)).toStrictEqual({
+      name: 'Error',
+      message: 'The thrown value could not be read.',
+    });
+  });
+
+  it('should leave out the stack when an extension throws something that is not an error', () => {
+    host.call(
+      'load_extension',
+      'export default () => ({ fieldNames: [], afterInflect: async () => { throw "oops"; } });',
+    );
+
+    const { status, body } = host.call('in_vocative', writer);
+
+    expect(status).toBe(2);
+    expect(JSON.parse(body)).toStrictEqual({ name: 'Error', message: 'oops' });
   });
 
   it('should report an error of an extension during a call as an internal error', () => {

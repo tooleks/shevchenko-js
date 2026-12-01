@@ -53,6 +53,9 @@ export class WasmHost {
     const { memory, alloc, free } = this.exports;
     const fn = this.exports[functionName] as (ptr: number, len: number) => number;
     const ptr = alloc(bytes.length);
+    if (ptr === 0) {
+      throw new Error('shevchenko.wasm is out of memory.');
+    }
     new Uint8Array(memory.buffer, ptr, bytes.length).set(bytes);
     const status = fn(ptr, bytes.length);
     free(ptr);
