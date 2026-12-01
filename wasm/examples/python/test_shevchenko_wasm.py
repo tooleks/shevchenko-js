@@ -1,0 +1,178 @@
+import json
+import os
+import threading
+from pathlib import Path
+
+import pytest
+import wasmtime
+
+import shevchenko_wasm
+from shevchenko_wasm import (
+    DeclensionOutput,
+    GrammaticalGender,
+    InputValidationError,
+    Shevchenko,
+    ShevchenkoRuntimeError,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+WASM_PATH = Path(os.environ.get("SHEVCHENKO_WASM", REPO_ROOT / "dist" / "wasm" / "shevchenko.wasm"))
+TEST_DATA_PATH = REPO_ROOT / "src" / "anthroponym-declension" / "anthroponym-inflector.test-data.json"
+GRAMMATICAL_CASES = ["nominative", "genitive", "dative", "accusative", "instrumental", "locative", "vocative"]
+
+TARAS = {
+    "gender": GrammaticalGender.MASCULINE,
+    "given_name": "Тарас",
+    "patronymic_name": "Григорович",
+    "family_name": "Шевченко",
+}
+
+
+@pytest.fixture(autouse=True)
+def wasm_path(monkeypatch):
+    if not WASM_PATH.exists():
+        pytest.fail(f"{WASM_PATH} is missing. Run npm run build:wasm first.")
+    monkeypatch.setattr(shevchenko_wasm, "WASM_PATH", WASM_PATH)
+    shevchenko_wasm._local.__dict__.clear()
+    return WASM_PATH
+
+
+def test_inflects_with_module_functions():
+    assert shevchenko_wasm.in_vocative(**TARAS) == DeclensionOutput(
+        given_name="Тарасе", patronymic_name="Григоровичу", family_name="Шевченку"
+    )
+
+
+def test_inflects_with_an_object():
+    sh = Shevchenko(WASM_PATH)
+
+    assert sh.in_instrumental(**TARAS) == DeclensionOutput(
+        given_name="Тарасом", patronymic_name="Григоровичем", family_name="Шевченком"
+    )
+
+
+@pytest.mark.parametrize("person", json.loads(TEST_DATA_PATH.read_text("utf-8"))[:20])
+def test_matches_the_library_test_data(person):
+    family_name, given_name, patronymic_name = person["grammaticalCases"]["nominative"].split(" ")
+    for grammatical_case in GRAMMATICAL_CASES:
+        output = getattr(shevchenko_wasm, f"in_{grammatical_case}")(
+            gender=person["gender"],
+            given_name=given_name,
+            patronymic_name=patronymic_name,
+            family_name=family_name,
+        )
+
+        actual = f"{output.family_name} {output.given_name} {output.patronymic_name}"
+        assert actual == person["grammaticalCases"][grammatical_case]
+
+
+def test_accepts_the_gender_as_a_string():
+    output = shevchenko_wasm.in_dative(gender="feminine", given_name="Леся")
+
+    assert output == DeclensionOutput(given_name="Лесі")
+
+
+def test_leaves_missing_names_empty():
+    output = shevchenko_wasm.in_genitive(gender=GrammaticalGender.FEMININE, family_name="Косач")
+
+    assert output == DeclensionOutput(family_name="Косач")
+
+
+def test_detects_the_gender():
+    gender = shevchenko_wasm.detect_gender(given_name="Лариса", patronymic_name="Петрівна")
+
+    assert gender is GrammaticalGender.FEMININE
+    assert shevchenko_wasm.detect_gender(family_name="Ковальчук") is None
+
+
+def test_reports_the_library_version():
+    package = json.loads((REPO_ROOT / "package.json").read_text("utf-8"))
+
+    assert shevchenko_wasm.version() == package["version"]
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: shevchenko_wasm.in_vocative(gender="neuter", given_name="Тарас"),
+        lambda: shevchenko_wasm.in_vocative(gender=GrammaticalGender.MASCULINE),
+        lambda: shevchenko_wasm.detect_gender(),
+    ],
+)
+def test_raises_input_validation_error_for_invalid_input(call):
+    with pytest.raises(InputValidationError) as error:
+        call()
+
+    assert isinstance(error.value, ValueError)
+
+
+def test_recovers_after_a_crash(monkeypatch):
+    sh = Shevchenko(WASM_PATH)
+    sh.in_vocative(**TARAS)
+
+    def crash(self, function_name, payload=None):
+        self._exports[function_name](self._store, -16, 64)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shevchenko_wasm._Instance, "call", crash)
+        with pytest.raises(ShevchenkoRuntimeError) as error:
+            sh.in_vocative(**TARAS)
+
+    assert isinstance(error.value.__cause__, wasmtime.Trap)
+    assert sh.in_vocative(**TARAS).given_name == "Тарасе"
+
+
+def test_rejects_an_unsupported_abi_version(monkeypatch):
+    monkeypatch.setattr(shevchenko_wasm, "ABI_VERSION", 2)
+
+    with pytest.raises(ShevchenkoRuntimeError, match="ABI version 1"):
+        Shevchenko(WASM_PATH).version()
+
+
+def test_uses_one_instance_per_thread():
+    results = {}
+
+    def work(index):
+        output = shevchenko_wasm.in_vocative(**TARAS)
+        results[index] = (id(shevchenko_wasm._default()), output.given_name)
+
+    threads = [threading.Thread(target=work, args=(i,)) for i in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len({instance for instance, _ in results.values()}) == 4
+    assert {name for _, name in results.values()} == {"Тарасе"}
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="the platform cannot fork")
+@pytest.mark.filterwarnings("ignore:This process .* is multi-threaded:DeprecationWarning")
+def test_works_in_a_forked_process():
+    shevchenko_wasm.in_vocative(**TARAS)
+    read_fd, write_fd = os.pipe()
+
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.write(write_fd, shevchenko_wasm.in_vocative(**TARAS).given_name.encode("utf-8"))
+        finally:
+            os._exit(0)
+
+    os.close(write_fd)
+    os.waitpid(pid, 0)
+    with os.fdopen(read_fd, "rb") as pipe:
+        assert pipe.read().decode("utf-8") == "Тарасе"
+
+
+def test_functions_match_the_module_exports():
+    module = wasmtime.Module.from_file(wasmtime.Engine(), str(WASM_PATH))
+    exports = {export.name for export in module.exports if export.name.startswith("in_")} | {"detect_gender"}
+    functions = {
+        name
+        for name in dir(shevchenko_wasm)
+        if (name.startswith("in_") or name == "detect_gender") and callable(getattr(shevchenko_wasm, name))
+    }
+
+    assert functions == exports
+    assert all(callable(getattr(Shevchenko, name, None)) for name in exports)

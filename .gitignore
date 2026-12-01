@@ -21,3 +21,7 @@ npm-debug.log
 
 # WebAssembly toolchain
 /wasm/.toolchain
+
+# Python
+__pycache__
+.pytest_cache
