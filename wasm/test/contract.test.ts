@@ -49,6 +49,7 @@ describe('WebAssembly module interface', () => {
         'abi_version',
         'version',
         'init',
+        'load_extension',
         ...DECLENSION_FUNCTIONS,
         'detect_gender',
       ].sort(),

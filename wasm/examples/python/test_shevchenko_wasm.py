@@ -9,6 +9,7 @@ import wasmtime
 import shevchenko_wasm
 from shevchenko_wasm import (
     DeclensionOutput,
+    ExtensionError,
     GrammaticalGender,
     InputValidationError,
     Shevchenko,
@@ -18,6 +19,7 @@ from shevchenko_wasm import (
 REPO_ROOT = Path(__file__).resolve().parents[3]
 WASM_PATH = Path(os.environ.get("SHEVCHENKO_WASM", REPO_ROOT / "dist" / "wasm" / "shevchenko.wasm"))
 TEST_DATA_PATH = REPO_ROOT / "src" / "anthroponym-declension" / "anthroponym-inflector.test-data.json"
+OCCUPATION_EXTENSION = REPO_ROOT / "wasm" / "test" / "fixtures" / "occupation-extension.mjs"
 GRAMMATICAL_CASES = ["nominative", "genitive", "dative", "accusative", "instrumental", "locative", "vocative"]
 
 TARAS = {
@@ -33,6 +35,7 @@ def wasm_path(monkeypatch):
     if not WASM_PATH.exists():
         pytest.fail(f"{WASM_PATH} is missing. Run npm run build:wasm first.")
     monkeypatch.setattr(shevchenko_wasm, "WASM_PATH", WASM_PATH)
+    monkeypatch.setattr(shevchenko_wasm, "_shared_extensions", shevchenko_wasm._Extensions())
     shevchenko_wasm._local.__dict__.clear()
     return WASM_PATH
 
@@ -176,3 +179,101 @@ def test_functions_match_the_module_exports():
 
     assert functions == exports
     assert all(callable(getattr(Shevchenko, name, None)) for name in exports)
+
+
+WRITER = {"gender": GrammaticalGender.MASCULINE, "given_name": "Тарас", "occupation": "письменник"}
+
+
+def test_loads_an_extension():
+    assert shevchenko_wasm.load_extension(OCCUPATION_EXTENSION) == ["occupation"]
+
+
+def test_inflects_extension_fields():
+    shevchenko_wasm.load_extension(OCCUPATION_EXTENSION)
+
+    assert shevchenko_wasm.in_instrumental(**WRITER) == DeclensionOutput(
+        given_name="Тарасом", extra_fields={"occupation": "письменником"}
+    )
+
+
+def test_maps_extension_field_names_to_snake_case(tmp_path):
+    extension = tmp_path / "nick-name-extension.mjs"
+    extension.write_text(
+        "export default () => ({ fieldNames: ['nickName'], afterInflect: async (grammaticalCase, input) =>"
+        " input.nickName == null ? {} : { nickName: input.nickName.toUpperCase() } });",
+        "utf-8",
+    )
+
+    assert shevchenko_wasm.load_extension(extension) == ["nick_name"]
+    output = shevchenko_wasm.in_genitive(gender="masculine", given_name="Тарас", nick_name="кобзар")
+    assert output.extra_fields == {"nick_name": "КОБЗАР"}
+
+
+def test_rejects_fields_no_extension_declares():
+    with pytest.raises(TypeError, match="occupation"):
+        shevchenko_wasm.in_vocative(**WRITER)
+
+
+def test_raises_extension_error_for_a_broken_extension(tmp_path):
+    extension = tmp_path / "broken-extension.mjs"
+    extension.write_text("export default (", "utf-8")
+
+    with pytest.raises(ExtensionError, match="SyntaxError"):
+        shevchenko_wasm.load_extension(extension)
+
+    assert shevchenko_wasm.in_vocative(gender="masculine", given_name="Тарас").given_name == "Тарасе"
+    with pytest.raises(TypeError):
+        shevchenko_wasm.in_vocative(**WRITER)
+
+
+def test_loads_extensions_in_other_threads():
+    shevchenko_wasm.load_extension(OCCUPATION_EXTENSION)
+    results = []
+
+    thread = threading.Thread(target=lambda: results.append(shevchenko_wasm.in_dative(**WRITER)))
+    thread.start()
+    thread.join()
+
+    assert results[0].extra_fields == shevchenko_wasm.in_dative(**WRITER).extra_fields != {}
+
+
+def test_keeps_extensions_after_a_crash(monkeypatch):
+    sh = Shevchenko(WASM_PATH)
+    sh.load_extension(OCCUPATION_EXTENSION)
+
+    def crash(self, function_name, payload=None):
+        self._exports[function_name](self._store, -16, 64)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shevchenko_wasm._Instance, "call", crash)
+        with pytest.raises(ShevchenkoRuntimeError):
+            sh.in_vocative(**WRITER)
+
+    assert sh.in_instrumental(**WRITER).extra_fields == {"occupation": "письменником"}
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="the platform cannot fork")
+@pytest.mark.filterwarnings("ignore:This process .* is multi-threaded:DeprecationWarning")
+def test_keeps_extensions_in_a_forked_process():
+    shevchenko_wasm.load_extension(OCCUPATION_EXTENSION)
+    read_fd, write_fd = os.pipe()
+
+    pid = os.fork()
+    if pid == 0:
+        try:
+            occupation = shevchenko_wasm.in_instrumental(**WRITER).extra_fields["occupation"]
+            os.write(write_fd, occupation.encode("utf-8"))
+        finally:
+            os._exit(0)
+
+    os.close(write_fd)
+    os.waitpid(pid, 0)
+    with os.fdopen(read_fd, "rb") as pipe:
+        assert pipe.read().decode("utf-8") == "письменником"
+
+
+def test_keeps_extensions_of_an_object_separate():
+    shevchenko_wasm.load_extension(OCCUPATION_EXTENSION)
+
+    with pytest.raises(TypeError):
+        Shevchenko(WASM_PATH).in_instrumental(**WRITER)
