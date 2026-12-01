@@ -2,7 +2,11 @@
   "name": "shevchenko-js",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:26",
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "os-provided",
+      "installTools": false
+    }
   },
   "forwardPorts": [
     3000
