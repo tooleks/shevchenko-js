@@ -105,3 +105,7 @@ main().catch((error) => console.error(error));
 #### Using the HTTP API
 
 The library is also available as an HTTP API. See the [tooleks/shevchenko](https://hub.docker.com/r/tooleks/shevchenko) Docker image for setup instructions.
+
+#### Using WebAssembly
+
+The library is also available as a WebAssembly module for other languages, such as Python, Go or Rust. Download `shevchenko.wasm` from the [latest release](https://github.com/tooleks/shevchenko-js/releases/latest) and see the [WebAssembly guide](https://github.com/tooleks/shevchenko-js/tree/main/wasm) for how to call it.
