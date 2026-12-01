@@ -52,8 +52,17 @@ function withoutNullFields(input: unknown): unknown {
 }
 
 function describeError(error: unknown, withStack: boolean): string {
-  const { name, message, stack } = error instanceof Error ? error : new Error(String(error));
-  return JSON.stringify(withStack && stack ? { name, message, stack } : { name, message });
+  // An extension can throw anything, including values whose conversion to a string throws.
+  try {
+    if (!(error instanceof Error)) {
+      // A stack taken here would point into the bundle, not to the code that threw the value.
+      return JSON.stringify({ name: 'Error', message: String(error) });
+    }
+    const { name, message, stack } = error;
+    return JSON.stringify(withStack && stack ? { name, message, stack } : { name, message });
+  } catch {
+    return JSON.stringify({ name: 'Error', message: 'The thrown value could not be read.' });
+  }
 }
 
 async function invoke(functionName: string, json: string): Promise<[Status, string]> {
@@ -83,11 +92,16 @@ async function invoke(functionName: string, json: string): Promise<[Status, stri
   }
 }
 
+// An extension registers itself through its default export only, so a failed load registers nothing.
+const extensionLibrary = Object.fromEntries(
+  Object.entries(library).filter(([name]) => name !== 'registerExtension'),
+);
+
 // The source of the 'shevchenko' module that extensions import: the library bundled into this module.
 function libraryModuleSource(): string {
-  const names = Object.keys(library);
+  const names = Object.keys(extensionLibrary);
   return [
-    'const library = globalThis.__shevchenko.library;',
+    'const library = globalThis.__shevchenko.extensionLibrary;',
     'export default library;',
     `export const { ${names.join(', ')} } = library;`,
   ].join('\n');
@@ -135,7 +149,7 @@ function loadExtension(factory: unknown): [Status, string] {
 
 (globalThis as unknown as { __shevchenko: unknown }).__shevchenko = {
   invoke,
-  library,
+  extensionLibrary,
   libraryModuleSource,
   loadExtension,
   extensionError: (message: string) => new ExtensionError(message),

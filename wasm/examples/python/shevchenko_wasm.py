@@ -80,6 +80,7 @@ class _Instance:
         self._exports = exports
         self._memory = exports["memory"]
         self.extension_count = 0
+        self.broken = False
 
     def _invoke(self, function_name: str, data: bytes | None) -> tuple[int, Any]:
         store = self._store
@@ -88,6 +89,10 @@ class _Instance:
             status = fn(store)
         else:
             ptr = self._exports["alloc"](store, len(data))
+            if ptr == 0:
+                # Writing to address 0 would corrupt the module's memory, so the instance is given up.
+                self.broken = True
+                raise ShevchenkoRuntimeError("shevchenko.wasm is out of memory.")
             self._memory.write(store, data, ptr)
             status = fn(store, ptr, len(data))
             self._exports["free"](store, ptr)
@@ -177,7 +182,7 @@ class Shevchenko:
         self._pid: int | None = None
 
     def _ready_instance(self) -> _Instance:
-        if self._instance is None or self._pid != os.getpid():
+        if self._instance is None or self._instance.broken or self._pid != os.getpid():
             self._instance = _Instance(_compile(self._wasm_path, self._compilation_cache))
             self._pid = os.getpid()
         with self._extensions.lock:
