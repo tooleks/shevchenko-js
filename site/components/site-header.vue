@@ -95,7 +95,10 @@ watch(() => route.fullPath, closeNavbar);
             <li class="nav-item">
               <NuxtLink class="nav-link" :to="{ name: 'military' }" exact-active-class="active">
                 {{ $t('forMilitary') }}
-                <span class="site-nav-badge">{{ $t('beta') }}</span>
+                <span
+                  class="badge rounded-pill bg-olive-subtle text-olive-emphasis text-uppercase ms-1"
+                  >{{ $t('beta') }}</span
+                >
               </NuxtLink>
             </li>
           </ul>
@@ -214,20 +217,6 @@ watch(() => route.fullPath, closeNavbar);
     background: var(--site-surface-strong);
     color: var(--site-ink);
   }
-}
-
-.site-nav-badge {
-  display: inline-block;
-  margin-left: 0.25rem;
-  padding: 0.125rem 0.375rem;
-  border-radius: 999px;
-  background: rgba(var(--site-olive-rgb), 0.12);
-  color: var(--site-olive);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  vertical-align: 0.1em;
 }
 
 .site-nav-actions {

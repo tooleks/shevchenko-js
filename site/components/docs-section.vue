@@ -142,13 +142,13 @@ const resources = computed<Resource[]>(() => [
     isExternal: true,
   },
   {
-    id: 'military',
-    icon: 'fa-solid fa-shield-halved',
-    title: $t('home.resources.military.title'),
-    text: $t('home.resources.military.text'),
-    to: { name: 'military' },
-    isExternal: false,
-    badge: $t('beta'),
+    id: 'wasm',
+    icon: 'fa-solid fa-cube',
+    title: $t('home.resources.wasm.title'),
+    text: $t('home.resources.wasm.text'),
+    to: appConfig.library.wasmGuideUrl,
+    isExternal: true,
+    badge: $t('new'),
   },
 ]);
 </script>
