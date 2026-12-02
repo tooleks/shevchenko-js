@@ -1,9 +1,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as url from 'node:url';
 import express from 'express';
 import * as shevchenko from 'shevchenko';
 
-const meta = loadMeta();
+const extensions = await loadExtensions();
+const meta = { ...loadMeta(), extensions };
 const app = express();
 const port = process.env.WEBAPI_PORT ?? 3000;
 
@@ -14,6 +16,37 @@ function loadMeta() {
   const fileContents = fs.readFileSync(fileName);
   const pkg = JSON.parse(fileContents, 'utf-8');
   return { name: pkg.name, version: pkg.version };
+}
+
+// Loads every *.mjs file of the extensions directory, in alphabetical order, so a later one wins a shared field.
+async function loadExtensions() {
+  const dirName = path.join(import.meta.dirname, 'extensions');
+  if (!fs.existsSync(dirName)) {
+    return [];
+  }
+  const fileNames = fs
+    .readdirSync(dirName)
+    .filter((fileName) => fileName.endsWith('.mjs'))
+    .sort();
+  const extensions = [];
+  for (const fileName of fileNames) {
+    try {
+      const module = await import(url.pathToFileURL(path.join(dirName, fileName)).href);
+      if (typeof module.default !== 'function') {
+        throw new TypeError('The default export must be the extension factory.');
+      }
+      let fieldNames = [];
+      shevchenko.registerExtension((context) => {
+        const extension = module.default(context);
+        fieldNames = extension.fieldNames;
+        return extension;
+      });
+      extensions.push({ name: fileName, fieldNames });
+    } catch (err) {
+      throw new Error(`Could not load the extension ${fileName}.`, { cause: err });
+    }
+  }
+  return extensions;
 }
 
 async function resolveGender(anthroponym) {
@@ -135,5 +168,8 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(port, () => {
+  for (const { name, fieldNames } of extensions) {
+    console.log(`Loaded the extension ${name} with the fields: ${fieldNames.join(', ')}.`);
+  }
   console.log(`shevchenko.js HTTP API is running on port ${port}.`);
 });
