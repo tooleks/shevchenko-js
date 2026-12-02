@@ -1,36 +1,40 @@
 # shevchenko.js HTTP API
 
-HTTP API to interact with [shevchenko.js](https://shevchenko-js.tooleks.com) library.
+`tooleks/shevchenko` runs shevchenko.js as an HTTP service, so any language can decline Ukrainian personal names over HTTP.
 
 ## Installation
 
-To pull the Docker image, use the following command:
+Pull the image.
 
-```shell
+```bash
 docker pull tooleks/shevchenko
 ```
 
-To start the Docker container, use the following command:
+Start the container.
 
-```shell
+```bash
 docker run --name shevchenko -p 3000:3000 -d tooleks/shevchenko
 ```
 
-To verify the installation, run the following command:
+Check that the API is running.
 
-```shell
-wget -qO- http://localhost:3000/ 2>&1
+```bash
+wget -qO- http://localhost:3000/
 ```
 
-The example output:
-
-```JSON
+```json
 {"name":"shevchenko","version":"X.X.X"}
 ```
 
-## Public Endpoints
+The API listens on port 3000. Set `WEBAPI_PORT` to use another port.
 
+```bash
+docker run --name shevchenko -e WEBAPI_PORT=8080 -p 8080:8080 -d tooleks/shevchenko
 ```
+
+## Public endpoints
+
+```text
 http://localhost:3000/nominative
 http://localhost:3000/genitive
 http://localhost:3000/dative
@@ -41,30 +45,32 @@ http://localhost:3000/vocative
 http://localhost:3000/gender
 ```
 
-## Usage Example
+The request and response bodies follow the [JavaScript API](https://shevchenko-js.tooleks.com/api-spec/).
 
-### Personal names declension
+## Examples
 
-This example shows how to use the API to decline Ukrainian personal names.
+### Name declension
 
-#### HTTP Request
+Declines a name in the vocative case.
 
-```HTTP
+#### HTTP request
+
+```http
 POST /vocative HTTP/1.1
 Host: localhost:3000
 Content-Type: application/json
 
 {
-    "gender": "masculine",
-    "givenName": "Тарас",
-    "patronymicName": "Григорович",
-    "familyName": "Шевченко"
+  "gender": "masculine",
+  "givenName": "Тарас",
+  "patronymicName": "Григорович",
+  "familyName": "Шевченко"
 }
 ```
 
-#### HTTP Response
+#### HTTP response
 
-```HTTP
+```http
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
@@ -75,27 +81,27 @@ Content-Type: application/json; charset=utf-8
 }
 ```
 
-### Automatic grammatical gender detection
+### Declension with gender detection
 
-This example shows how to use the API to automatically detect the grammatical gender of a Ukrainian anthroponym.
+Declines a name without giving its grammatical gender.
 
-#### HTTP Request
+#### HTTP request
 
-```HTTP
+```http
 POST /vocative HTTP/1.1
 Host: localhost:3000
 Content-Type: application/json
 
 {
-    "givenName": "Лариса",
-    "patronymicName": "Петрівна",
-    "familyName": "Косач-Квітка"
+  "givenName": "Лариса",
+  "patronymicName": "Петрівна",
+  "familyName": "Косач-Квітка"
 }
 ```
 
-#### HTTP Response
+#### HTTP response
 
-```HTTP
+```http
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
@@ -105,3 +111,66 @@ Content-Type: application/json; charset=utf-8
   "familyName": "Косач-Квітко"
 }
 ```
+
+### Grammatical gender detection
+
+Detects the grammatical gender of a name.
+
+#### HTTP request
+
+```http
+POST /gender HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "givenName": "Лариса",
+  "patronymicName": "Петрівна",
+  "familyName": "Косач-Квітка"
+}
+```
+
+#### HTTP response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "gender": "feminine"
+}
+```
+
+If the gender cannot be detected, `gender` is `null`.
+
+## Errors
+
+If the request is invalid, the API responds with status 422 and the reason in `message`. If the API fails, it responds with status 500 and `{"message":"Internal Server Error"}`.
+
+### Invalid request
+
+Declines a name whose grammatical gender cannot be detected.
+
+#### HTTP request
+
+```http
+POST /vocative HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "familyName": "Шевченко"
+}
+```
+
+#### HTTP response
+
+```http
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{
+  "message": "The \"gender\" parameter must be one of the following: \"masculine\", \"feminine\"."
+}
+```
+
