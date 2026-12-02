@@ -13,14 +13,14 @@ JavaScript library for the declension of Ukrainian personal names.
 * [Source code](https://github.com/tooleks/shevchenko-js)
 * [License](https://github.com/tooleks/shevchenko-js/blob/main/LICENSE)
 
-## Extensions
-
-* [Military extension](https://github.com/tooleks/shevchenko-ext-military) — declension of Ukrainian military ranks and appointments
-
 ## Other platforms
 
 * [HTTP API](https://hub.docker.com/r/tooleks/shevchenko) — a Docker image that runs the library as a web service
 * [WebAssembly](https://github.com/tooleks/shevchenko-js/tree/main/wasm) — a module for Python, Go, Rust and other languages
+
+## Extensions
+
+* [Military extension](https://github.com/tooleks/shevchenko-ext-military) — declension of Ukrainian military ranks and appointments
 
 ## User guide
 
@@ -60,7 +60,7 @@ Load `dist/umd/shevchenko.min.js` from the package with a `<script>` tag. It exp
 
 #### Declining names
 
-This example declines a full name in the vocative case.
+Declines a full name in the vocative case.
 
 ```JavaScript
 const shevchenko = require('shevchenko');
@@ -82,7 +82,7 @@ main().catch((error) => console.error(error));
 
 #### Detecting grammatical gender
 
-This example detects the grammatical gender of a name before declining it.
+Detects the grammatical gender before declining a name.
 
 ```JavaScript
 const shevchenko = require('shevchenko');
