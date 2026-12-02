@@ -2,7 +2,7 @@
 
 `shevchenko.wasm` is shevchenko.js built as a WebAssembly module. It lets other languages, such as Python, Go, Rust or PHP, decline Ukrainian personal names without Node.js. The module contains the [QuickJS-NG](https://github.com/quickjs-ng/quickjs) engine and the library compiled to its bytecode, so it gives the same results as the npm package of the same version.
 
-The module is an interpreter inside WebAssembly, so it is 15–30 times slower than the npm package in Node.js (see [Performance](#performance)). In JavaScript, use the npm package.
+The module is an interpreter inside WebAssembly, so it is about 20 times slower than the npm package in Node.js (see [Performance](#performance)). In JavaScript, use the npm package.
 
 ## Download
 
@@ -40,10 +40,10 @@ The module is a [WASI](https://wasi.dev) preview 1 reactor: it has no `main` fun
 
 ### Exports
 
+#### Declension
+
 | Export | Signature | Description |
 | --- | --- | --- |
-| `memory` | memory | The module's memory |
-| `_initialize` | `() -> ()` | Prepares the C runtime. Call it once, before anything else |
 | `in_nominative` | `(ptr: i32, len: i32) -> i32` | Declines a name in the nominative case |
 | `in_genitive` | `(ptr: i32, len: i32) -> i32` | Declines a name in the genitive case |
 | `in_dative` | `(ptr: i32, len: i32) -> i32` | Declines a name in the dative case |
@@ -52,16 +52,34 @@ The module is a [WASI](https://wasi.dev) preview 1 reactor: it has no `main` fun
 | `in_locative` | `(ptr: i32, len: i32) -> i32` | Declines a name in the locative case |
 | `in_vocative` | `(ptr: i32, len: i32) -> i32` | Declines a name in the vocative case |
 | `detect_gender` | `(ptr: i32, len: i32) -> i32` | Detects the grammatical gender of a name |
+
+These functions take a JSON document and return a [status code](#errors). Their result is a JSON document too.
+
+#### Memory and results
+
+| Export | Signature | Description |
+| --- | --- | --- |
+| `memory` | memory | The module's memory |
 | `alloc` | `(size: i32) -> i32` | Allocates `size` bytes in the module's memory |
 | `free` | `(ptr: i32) -> ()` | Frees memory from `alloc` |
 | `result_ptr` | `() -> i32` | The address of the last result |
 | `result_len` | `() -> i32` | The length of the last result in bytes |
-| `abi_version` | `() -> i32` | The version of this interface, see [Versioning](#versioning) |
-| `version` | `() -> i32` | Puts the library version into the result, e.g. `"3.6.0"` |
+
+#### Lifecycle
+
+| Export | Signature | Description |
+| --- | --- | --- |
+| `_initialize` | `() -> ()` | Prepares the C runtime. Call it once, before anything else |
 | `init` | `() -> i32` | Loads the library ahead of the first call. Optional |
+| `abi_version` | `() -> i32` | The version of this interface, see [Versioning](#versioning) |
+| `version` | `() -> i32` | Returns status `0`. The result is the library version as a JSON string, e.g. `"3.6.0"` |
 | `load_extension` | `(ptr: i32, len: i32) -> i32` | Loads an extension, see [Extensions](#extensions) |
 
-The declension functions and `detect_gender` take a JSON document and return a [status code](#errors). Their result is a JSON document too.
+### Initialization
+
+Call `_initialize` once after creating an instance, as with any WASI reactor. Some hosts call it themselves, for example `wasi.initialize(instance)` in Node.js.
+
+The library loads on the first call. Call `init` at startup to load it ahead of time and to find out early if it fails. `init` returns a status code like the other functions, and calling it again does nothing. `abi_version` and `version` work before the library loads.
 
 ### Calling a function
 
@@ -136,12 +154,12 @@ The declension functions take an object with these fields and return the same na
 | Status | Meaning | What to do |
 | --- | --- | --- |
 | `0` | Success. The result is the output JSON | |
-| `1` | Invalid input: not UTF-8, not JSON, or rejected by the library | Fix the input |
+| `1` | Invalid input: not UTF-8, not JSON, rejected by the library, or an extension that cannot be loaded | Fix the input or the extension |
 | `2` | Internal error | Report a bug |
 
 Treat any other non-zero status as an internal error.
 
-On an error, the result is a JSON object with the error's `name` and `message`. Internal errors also have a `stack`.
+On an error, the result is a JSON object with the error's `name` and `message`. It may also have a `stack`, for internal errors and for errors in an extension's code.
 
 ```json
 {"name": "InputValidationError", "message": "The \"gender\" parameter must be one of the following: \"masculine\", \"feminine\"."}
@@ -153,51 +171,34 @@ A trap, for example a memory access out of bounds, means a bug in the module or 
 
 ## Extensions
 
-Extensions add fields that the module declines together with the name, for example military ranks. The module contains none of them: load an extension into an instance with `load_extension`.
+Extensions add fields that the module declines together with the name. The module contains none of them: load an extension into an instance with `load_extension`.
 
 ### Extension format
 
-An extension is the source code of one ES module whose default export is the extension factory, the same function that `registerExtension` takes in JavaScript.
+An extension is one file that meets these requirements:
 
-```js
-import { WordClass } from 'shevchenko';
-
-export default ({ wordInflector }) => ({
-  fieldNames: ['occupation'],
-  async afterInflect(grammaticalCase, input) {
-    if (input.occupation == null) {
-      return {};
-    }
-    const occupation = await wordInflector.inflect(input.occupation, {
-      grammaticalCase,
-      gender: input.gender,
-      wordClass: WordClass.NOUN,
-    });
-    return { occupation };
-  },
-});
-```
-
-* `import ... from 'shevchenko'` gives the library inside the module, with the same exports as the npm package except `registerExtension`, and a default export.
-* The module can import nothing else. Bundle the extension into one file, with `shevchenko` as an external module.
-* Use a version of the extension that supports the module's version. The extension's `peerDependencies` say which.
+* It is an ES module in UTF-8.
+* Its default export is the extension factory, the same function that `registerExtension` takes in JavaScript. The factory returns `{ fieldNames, afterInflect }`.
+* It imports only `shevchenko`: the default export and the same named exports as the npm package, except `registerExtension`. Everything else is bundled into the file.
+* It uses only standard JavaScript, without Node.js or browser APIs such as `process`, `Buffer` or `fetch`.
+* Its `peerDependencies` say which versions of the module it supports.
 
 ### Loading an extension
 
 Call `load_extension` like the other functions, with the module's source code as the input instead of JSON. The result lists the fields the extension adds.
 
 ```json
-{"fieldNames": ["occupation"]}
+{"fieldNames": ["customField"]}
 ```
 
 After that, the declension functions take these fields in the input and return them in the output.
 
 ```json
-{"gender": "masculine", "givenName": "Тарас", "occupation": "письменник"}
+{"gender": "masculine", "givenName": "Тарас", "customField": "друг"}
 ```
 
 ```json
-{"givenName": "Тарасом", "occupation": "письменником"}
+{"givenName": "Тарасом", "customField": "другом"}
 ```
 
 * An extension works for the calls after it is loaded, in this instance only. Load your extensions into every instance you create, including the one that replaces an instance after a trap.
@@ -206,21 +207,18 @@ After that, the declension functions take these fields in the input and return t
 
 ### Extension errors
 
-If the extension cannot be loaded, `load_extension` returns status `1` and nothing is registered, so the instance keeps working. This happens when the module has a syntax error, imports something other than `shevchenko`, throws while it runs, has no default export that is a function, or when the factory throws or returns something other than `{ fieldNames, afterInflect? }`. The error has a `stack` when it points to the extension's code. If the extension fails after its imports are resolved, that is, on a name that `shevchenko` does not export, while its code runs or in the factory, its compiled module stays in the instance's memory, so do not retry a broken extension in a loop.
+If the extension cannot be loaded, `load_extension` returns status `1` and registers nothing, so the instance keeps working. The error has a `stack` when it points to the extension's code.
+
+* **Nothing stays in memory** when the module has a syntax error or imports something other than `shevchenko`.
+* **The compiled module stays in memory** until the instance is replaced when the module imports a name that `shevchenko` does not export, throws while it runs, has no default export that is a function, or when the factory throws or returns something other than `{ fieldNames, afterInflect }`. Do not retry such an extension in a loop.
 
 If an extension throws during a declension call, the call returns status `2`. The `stack` shows the extension as `extension-<n>.js`, where `n` counts the calls of `load_extension` in the instance, failed ones included.
 
 ### Trust
 
-An extension runs inside the module, without access to files, the network or other processes. It can still change any result of the instance it is loaded into, so load only extensions you trust, and check their checksums when their authors publish them. An extension can also loop forever or use a lot of memory: limit the instance with your host's limits, for example fuel or epoch interruption in wasmtime, and treat a trap like any other trap.
+An extension runs inside the module, without access to files, the network or other processes. It can still change any result of the instance it is loaded into, so load only extensions you trust, and check their checksums when their authors publish them. An extension can also loop forever or use a lot of memory. Limit its time with your host's limits, for example fuel or epoch interruption in wasmtime, limit its memory as described in [Memory](#memory), and treat a trap like any other trap.
 
 ## Usage notes
-
-### Initialization
-
-Call `_initialize` once after creating an instance, as with any WASI reactor. Some hosts call it themselves, for example `wasi.initialize(instance)` in Node.js.
-
-The library loads on the first call. Call `init` at startup to load it ahead of time and to find out early if it fails. `init` returns a status code like the other functions, and calling it again does nothing. `abi_version` and `version` work before the library loads.
 
 ### Threads
 
@@ -228,7 +226,7 @@ An instance handles one call at a time, so do not call it from several threads a
 
 ### Memory
 
-An instance uses about 5 MB of memory, and it does not grow with the number of calls. Loaded extensions add to it, and so does every `load_extension` call that fails after the extension's imports are resolved: its compiled module stays in memory until the instance is replaced. The module sets no memory limit of its own. To limit it, use your host's limits, for example `StoreLimits` in wasmtime, and treat a trap from the limit like any other trap.
+An instance uses about 5 MB of memory, and it does not grow with the number of calls. Loaded extensions add to it, and so do some failed ones, see [Extension errors](#extension-errors). The module sets no memory limit of its own. To limit it, use your host's limits, for example `StoreLimits` in wasmtime, and treat a trap from the limit like any other trap.
 
 ### Performance
 
