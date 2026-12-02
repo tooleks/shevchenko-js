@@ -9,7 +9,7 @@
 3. Install wasmtime. The example needs Python 3.11 or newer.
 
 ```bash
-pip install "wasmtime>=51.0.0"
+pip install "wasmtime~=51.0.0"
 ```
 
 ## Usage
