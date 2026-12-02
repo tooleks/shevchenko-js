@@ -4,9 +4,11 @@
 
 ## Setup
 
+The example needs Python 3.11 or newer.
+
 1. Copy `shevchenko_wasm.py` into your project.
 2. Download `shevchenko.wasm` from the [latest release](https://github.com/tooleks/shevchenko-js/releases/latest/download/shevchenko.wasm) and put it next to `shevchenko_wasm.py`.
-3. Install wasmtime. The example needs Python 3.11 or newer.
+3. Install wasmtime.
 
 ```bash
 pip install "wasmtime~=51.0.0"
@@ -14,7 +16,7 @@ pip install "wasmtime~=51.0.0"
 
 ## Usage
 
-Decline a name in the vocative case.
+Declines a name in the vocative case.
 
 ```python
 from shevchenko_wasm import GrammaticalGender, in_vocative
@@ -28,7 +30,7 @@ name = in_vocative(
 print(name)  # DeclensionOutput(given_name='Тарасе', patronymic_name='Григоровичу', family_name='Шевченку')
 ```
 
-Detect the grammatical gender before declining a name.
+Detects the grammatical gender before declining a name.
 
 ```python
 from shevchenko_wasm import detect_gender, in_vocative
@@ -42,7 +44,7 @@ if gender is None:
 print(in_vocative(gender=gender, **name))
 ```
 
-Use an object to load the module from another path.
+Loads the module from another path.
 
 ```python
 from shevchenko_wasm import Shevchenko
@@ -51,26 +53,28 @@ shevchenko = Shevchenko("/opt/shevchenko/shevchenko.wasm")
 print(shevchenko.in_genitive(gender="feminine", given_name="Леся"))
 ```
 
-Load an extension to decline more fields.
+Loads an extension to decline more fields.
 
 ```python
 from shevchenko_wasm import in_instrumental, load_extension
 
-load_extension("occupation-extension.mjs")  # ["occupation"]
+load_extension("custom-field-extension.mjs")  # ["custom_field"]
 
-name = in_instrumental(gender="masculine", given_name="Тарас", occupation="письменник")
-print(name.extra_fields)  # {'occupation': 'письменником'}
+name = in_instrumental(gender="masculine", given_name="Тарас", custom_field="друг")
+print(name.extra_fields)  # {'custom_field': 'другом'}
 ```
 
 ## Notes
 
+* `gender` takes a `GrammaticalGender` or its string value, for example `"feminine"`.
 * Invalid input raises `InputValidationError`, a subclass of `ValueError`. A failure of the module raises `ShevchenkoRuntimeError`, and the next call starts a new module instance.
-* The module-level functions keep one module instance per thread. A `Shevchenko` object is not thread-safe, so use one per thread.
+* A `Shevchenko` object works in any thread: it keeps one module instance per thread. The module-level functions are the methods of one such object with the default settings.
 * The module compiles once per process, which takes a fraction of a second. Pass `compilation_cache=True` to `Shevchenko` to cache the compiled code on disk with [wasmtime's cache](https://bytecodealliance.github.io/wasmtime/cli-cache.html).
 * The functions are synchronous. In asyncio code, run them with `asyncio.to_thread`.
 * Forked processes, for example gunicorn workers, work. A child process reuses the code its parent compiled.
-* An extension loaded with the module-level `load_extension` works in every thread, and every new module instance loads it again, for example after a failure or a fork. An extension loaded with `Shevchenko.load_extension` works only for that object. A broken extension raises `ExtensionError`.
-* Fields of extensions use snake_case in Python, for example `military_rank` for `militaryRank`. A field that no loaded extension declares raises `TypeError`.
+* An extension is a file in the [extension format](../../README.md#extension-format).
+* An extension works only for the object that loaded it, in every thread, and every new module instance loads it again, for example after a failure or a fork. The module-level `load_extension` loads it for the module-level functions. A broken extension raises `ExtensionError`.
+* Fields of extensions use snake_case in Python, for example `custom_field` for `customField`. A field that no loaded extension declares raises `TypeError`.
 
 ## Tests
 
