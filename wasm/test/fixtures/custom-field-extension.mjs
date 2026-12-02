@@ -1,16 +1,16 @@
 import { WordClass } from 'shevchenko';
 
 export default ({ wordInflector }) => ({
-  fieldNames: ['occupation'],
+  fieldNames: ['customField'],
   async afterInflect(grammaticalCase, input) {
-    if (input.occupation == null) {
+    if (input.customField == null) {
       return {};
     }
-    const occupation = await wordInflector.inflect(input.occupation, {
+    const customField = await wordInflector.inflect(input.customField, {
       grammaticalCase,
       gender: input.gender,
       wordClass: WordClass.NOUN,
     });
-    return { occupation };
+    return { customField };
   },
 });

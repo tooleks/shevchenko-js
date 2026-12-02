@@ -129,16 +129,6 @@ def _to_snake_case(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
-class _Extensions:
-    """The extensions loaded so far, which every new module instance loads again."""
-
-    def __init__(self) -> None:
-        self.lock = threading.RLock()
-        self.sources: list[bytes] = []
-        # Field names of the extensions, snake_case to the names the module uses.
-        self.fields: dict[str, str] = {}
-
-
 _compiled_lock = threading.Lock()
 _compiled_modules: dict[tuple[int, Path, bool], _CompiledModule] = {}
 
@@ -158,58 +148,55 @@ def _compile(wasm_path: Path, compilation_cache: bool) -> _CompiledModule:
         return compiled
 
 
-# Instance: one module instance, recreated after a fork or a crash.
-
-
 class Shevchenko:
     """Declines Ukrainian personal names with shevchenko.wasm.
 
-    An object is not thread-safe: use one per thread, or the module-level functions,
-    which keep one per thread themselves.
+    An object can be used from any thread: it keeps one module instance per thread,
+    and its extensions work in all of them.
     """
 
-    def __init__(
-        self,
-        wasm_path: str | os.PathLike[str] | None = None,
-        *,
-        compilation_cache: bool = False,
-        _extensions: _Extensions | None = None,
-    ) -> None:
-        self._wasm_path = Path(wasm_path) if wasm_path is not None else WASM_PATH
+    def __init__(self, wasm_path: str | os.PathLike[str] | None = None, *, compilation_cache: bool = False) -> None:
+        self._wasm_path = Path(wasm_path) if wasm_path is not None else None
         self._compilation_cache = compilation_cache
-        self._extensions = _extensions if _extensions is not None else _Extensions()
-        self._instance: _Instance | None = None
-        self._pid: int | None = None
+        self._local = threading.local()
+        self._extensions_lock = threading.RLock()
+        self._extension_sources: list[bytes] = []
+        # Field names of the extensions, snake_case to the names the module uses.
+        self._extension_fields: dict[str, str] = {}
 
     def _ready_instance(self) -> _Instance:
-        if self._instance is None or self._instance.broken or self._pid != os.getpid():
-            self._instance = _Instance(_compile(self._wasm_path, self._compilation_cache))
-            self._pid = os.getpid()
-        with self._extensions.lock:
-            pending = self._extensions.sources[self._instance.extension_count :]
+        local = self._local
+        instance: _Instance | None = getattr(local, "instance", None)
+        # A forked child inherits the parent's thread-local instance, which it cannot use.
+        if instance is None or instance.broken or local.pid != os.getpid():
+            wasm_path = self._wasm_path if self._wasm_path is not None else WASM_PATH
+            instance = local.instance = _Instance(_compile(wasm_path, self._compilation_cache))
+            local.pid = os.getpid()
+        with self._extensions_lock:
+            pending = self._extension_sources[instance.extension_count :]
         for source in pending:
-            self._instance.load_extension(source)
-        return self._instance
+            instance.load_extension(source)
+        return instance
 
     def _call(self, function_name: str, payload: Any = None) -> Any:
         try:
             return self._ready_instance().call(function_name, payload)
         except (wasmtime.Trap, wasmtime.WasmtimeError) as error:
             # After a trap the module's state is undefined, so the next call starts a new instance.
-            self._instance = None
+            self._local.instance = None
             raise ShevchenkoRuntimeError(f"shevchenko.wasm crashed: {error}") from error
 
     def load_extension(self, path: str | os.PathLike[str]) -> list[str]:
-        """Loads a shevchenko.js extension built as one ES module and returns the fields it adds."""
+        """Loads a shevchenko.js extension for this object in every thread and returns the fields it adds."""
         source = Path(path).read_bytes()
-        with self._extensions.lock:
+        with self._extensions_lock:
             try:
                 field_names = self._ready_instance().load_extension(source)
             except (wasmtime.Trap, wasmtime.WasmtimeError) as error:
-                self._instance = None
+                self._local.instance = None
                 raise ShevchenkoRuntimeError(f"shevchenko.wasm crashed: {error}") from error
-            self._extensions.sources.append(source)
-            self._extensions.fields.update({_to_snake_case(name): name for name in field_names})
+            self._extension_sources.append(source)
+            self._extension_fields.update({_to_snake_case(name): name for name in field_names})
         return [_to_snake_case(name) for name in field_names]
 
     def _inflect(
@@ -221,8 +208,8 @@ class Shevchenko:
         family_name: str | None,
         extra_fields: dict[str, str],
     ) -> DeclensionOutput:
-        with self._extensions.lock:
-            fields = dict(self._extensions.fields)
+        with self._extensions_lock:
+            fields = dict(self._extension_fields)
         unknown = sorted(set(extra_fields) - set(fields))
         if unknown:
             raise TypeError(f"Unknown fields {unknown}: no loaded extension declares them.")
@@ -293,78 +280,17 @@ class Shevchenko:
         return self._call("version")
 
 
-# Public API: module-level functions backed by one Shevchenko object per thread.
+# Module-level functions: the methods of one Shevchenko object with the default settings.
 
-_local = threading.local()
-_shared_extensions = _Extensions()
+_default = Shevchenko()
 
-
-def _default() -> Shevchenko:
-    shevchenko = getattr(_local, "shevchenko", None)
-    if shevchenko is None:
-        shevchenko = _local.shevchenko = Shevchenko(_extensions=_shared_extensions)
-    return shevchenko
-
-
-def load_extension(path: str | os.PathLike[str]) -> list[str]:
-    """Loads an extension for the module-level functions in every thread."""
-    return _default().load_extension(path)
-
-
-def in_nominative(*, gender: GrammaticalGender | str, given_name: str | None = None,
-                  patronymic_name: str | None = None, family_name: str | None = None,
-                  **extra_fields: str) -> DeclensionOutput:
-    return _default().in_nominative(gender=gender, given_name=given_name,
-                                    patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def in_genitive(*, gender: GrammaticalGender | str, given_name: str | None = None,
-                patronymic_name: str | None = None, family_name: str | None = None,
-                **extra_fields: str) -> DeclensionOutput:
-    return _default().in_genitive(gender=gender, given_name=given_name,
-                                  patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def in_dative(*, gender: GrammaticalGender | str, given_name: str | None = None,
-              patronymic_name: str | None = None, family_name: str | None = None,
-              **extra_fields: str) -> DeclensionOutput:
-    return _default().in_dative(gender=gender, given_name=given_name,
-                                patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def in_accusative(*, gender: GrammaticalGender | str, given_name: str | None = None,
-                  patronymic_name: str | None = None, family_name: str | None = None,
-                  **extra_fields: str) -> DeclensionOutput:
-    return _default().in_accusative(gender=gender, given_name=given_name,
-                                    patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def in_instrumental(*, gender: GrammaticalGender | str, given_name: str | None = None,
-                    patronymic_name: str | None = None, family_name: str | None = None,
-                    **extra_fields: str) -> DeclensionOutput:
-    return _default().in_instrumental(gender=gender, given_name=given_name,
-                                      patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def in_locative(*, gender: GrammaticalGender | str, given_name: str | None = None,
-                patronymic_name: str | None = None, family_name: str | None = None,
-                **extra_fields: str) -> DeclensionOutput:
-    return _default().in_locative(gender=gender, given_name=given_name,
-                                  patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def in_vocative(*, gender: GrammaticalGender | str, given_name: str | None = None,
-                patronymic_name: str | None = None, family_name: str | None = None,
-                **extra_fields: str) -> DeclensionOutput:
-    return _default().in_vocative(gender=gender, given_name=given_name,
-                                  patronymic_name=patronymic_name, family_name=family_name, **extra_fields)
-
-
-def detect_gender(*, given_name: str | None = None, patronymic_name: str | None = None,
-                  family_name: str | None = None) -> GrammaticalGender | None:
-    return _default().detect_gender(given_name=given_name, patronymic_name=patronymic_name,
-                                    family_name=family_name)
-
-
-def version() -> str:
-    return _default().version()
+load_extension = _default.load_extension
+in_nominative = _default.in_nominative
+in_genitive = _default.in_genitive
+in_dative = _default.in_dative
+in_accusative = _default.in_accusative
+in_instrumental = _default.in_instrumental
+in_locative = _default.in_locative
+in_vocative = _default.in_vocative
+detect_gender = _default.detect_gender
+version = _default.version

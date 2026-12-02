@@ -102,7 +102,7 @@ describe('WebAssembly JSON format', () => {
   });
 
   it('should ignore unknown fields', () => {
-    const output = host.callJson('in_vocative', { ...taras, militaryRank: 'солдат', age: 30 });
+    const output = host.callJson('in_vocative', { ...taras, unknownField: 'поле', age: 30 });
 
     expect(output).toStrictEqual({
       givenName: 'Тарасе',

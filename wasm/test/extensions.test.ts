@@ -5,12 +5,12 @@ import { GrammaticalCase, GrammaticalGender, WordClass } from '../../src';
 import { wordInflector } from '../../src/word-declension/bootstrap';
 import { WasmHost } from './wasm-host';
 
-const OCCUPATION_EXTENSION = readFileSync(
-  path.join(__dirname, 'fixtures/occupation-extension.mjs'),
+const CUSTOM_FIELD_EXTENSION = readFileSync(
+  path.join(__dirname, 'fixtures/custom-field-extension.mjs'),
   'utf-8',
 );
 
-const writer = { gender: 'masculine', givenName: 'Тарас', occupation: 'письменник' };
+const person = { gender: 'masculine', givenName: 'Тарас', customField: 'друг' };
 
 let host: WasmHost;
 
@@ -20,46 +20,46 @@ beforeEach(async () => {
 
 describe('WebAssembly extensions', () => {
   it('should return the field names of a loaded extension', () => {
-    expect(host.call('load_extension', OCCUPATION_EXTENSION)).toStrictEqual({
+    expect(host.call('load_extension', CUSTOM_FIELD_EXTENSION)).toStrictEqual({
       status: 0,
-      body: '{"fieldNames":["occupation"]}',
+      body: '{"fieldNames":["customField"]}',
     });
   });
 
   it.for(
     Object.values(GrammaticalCase).flatMap((grammaticalCase) => [
-      [grammaticalCase, GrammaticalGender.MASCULINE, 'письменник'],
-      [grammaticalCase, GrammaticalGender.FEMININE, 'вчителька'],
+      [grammaticalCase, GrammaticalGender.MASCULINE, 'друг'],
+      [grammaticalCase, GrammaticalGender.FEMININE, 'подруга'],
     ]),
-  )('should inflect the extension field in %s case (%s %s)', async ([c, gender, occupation]) => {
-    host.call('load_extension', OCCUPATION_EXTENSION);
-    const expected = await wordInflector.inflect(occupation, {
+  )('should inflect the extension field in %s case (%s %s)', async ([c, gender, customField]) => {
+    host.call('load_extension', CUSTOM_FIELD_EXTENSION);
+    const expected = await wordInflector.inflect(customField, {
       grammaticalCase: c as GrammaticalCase,
       gender: gender as GrammaticalGender,
       wordClass: WordClass.NOUN,
     });
 
-    const output = host.callJson(`in_${c}`, { gender, givenName: 'Леся', occupation });
+    const output = host.callJson(`in_${c}`, { gender, givenName: 'Леся', customField });
 
-    expect(output).toMatchObject({ occupation: expected });
+    expect(output).toMatchObject({ customField: expected });
   });
 
   it('should ignore the extension field before the extension is loaded', () => {
-    expect(host.callJson('in_instrumental', writer)).toStrictEqual({ givenName: 'Тарасом' });
+    expect(host.callJson('in_instrumental', person)).toStrictEqual({ givenName: 'Тарасом' });
 
-    host.call('load_extension', OCCUPATION_EXTENSION);
+    host.call('load_extension', CUSTOM_FIELD_EXTENSION);
 
-    expect(host.callJson('in_instrumental', writer)).toStrictEqual({
+    expect(host.callJson('in_instrumental', person)).toStrictEqual({
       givenName: 'Тарасом',
-      occupation: 'письменником',
+      customField: 'другом',
     });
   });
 
   it('should load the library when the first call is load_extension', () => {
-    expect(host.call('load_extension', OCCUPATION_EXTENSION).status).toBe(0);
-    expect(host.callJson('in_genitive', writer)).toStrictEqual({
+    expect(host.call('load_extension', CUSTOM_FIELD_EXTENSION).status).toBe(0);
+    expect(host.callJson('in_genitive', person)).toStrictEqual({
       givenName: 'Тараса',
-      occupation: 'письменника',
+      customField: 'друга',
     });
   });
 
@@ -75,18 +75,18 @@ describe('WebAssembly extensions', () => {
 
     host.call('load_extension', source);
 
-    expect(host.callJson('in_genitive', { ...writer, isGenitive: '' })).toMatchObject({
+    expect(host.callJson('in_genitive', { ...person, isGenitive: '' })).toMatchObject({
       isGenitive: 'true',
     });
   });
 
   it('should give the same result when an extension is loaded twice', async () => {
     const once = await WasmHost.load();
-    once.call('load_extension', OCCUPATION_EXTENSION);
-    host.call('load_extension', OCCUPATION_EXTENSION);
-    host.call('load_extension', OCCUPATION_EXTENSION);
+    once.call('load_extension', CUSTOM_FIELD_EXTENSION);
+    host.call('load_extension', CUSTOM_FIELD_EXTENSION);
+    host.call('load_extension', CUSTOM_FIELD_EXTENSION);
 
-    expect(host.callJson('in_dative', writer)).toStrictEqual(once.callJson('in_dative', writer));
+    expect(host.callJson('in_dative', person)).toStrictEqual(once.callJson('in_dative', person));
   });
 });
 
@@ -145,6 +145,7 @@ describe('WebAssembly extension errors', () => {
       'export default () => { throw Object.create(null); };',
       'Error',
     ],
+    ['a factory that returns nothing', 'export default () => {};', 'ExtensionError'],
     [
       'field names that are not an array',
       'export default () => ({ fieldNames: "x" });',
@@ -155,6 +156,7 @@ describe('WebAssembly extension errors', () => {
       'export default () => ({ fieldNames: [1] });',
       'ExtensionError',
     ],
+    ['no afterInflect', 'export default () => ({ fieldNames: ["x"] });', 'ExtensionError'],
     [
       'an afterInflect that is not a function',
       'export default () => ({ fieldNames: ["x"], afterInflect: 1 });',
@@ -166,13 +168,16 @@ describe('WebAssembly extension errors', () => {
       'ExtensionError',
     ],
   ])('should reject %s and keep the instance working', ([, source, name]) => {
-    host.call('load_extension', 'export default () => ({ fieldNames: [] });');
+    host.call(
+      'load_extension',
+      'export default () => ({ fieldNames: [], afterInflect: async () => ({}) });',
+    );
 
     const { status, body } = host.call('load_extension', source);
 
     expect(status).toBe(1);
     expect(JSON.parse(body).name).toBe(name);
-    expect(host.callJson('in_vocative', { ...writer, x: 'x' })).toStrictEqual({
+    expect(host.callJson('in_vocative', { ...person, x: 'x' })).toStrictEqual({
       givenName: 'Тарасе',
     });
   });
@@ -199,7 +204,7 @@ describe('WebAssembly extension errors', () => {
       throw new Error('boom');`;
 
     expect(host.call('load_extension', source).status).toBe(1);
-    expect(host.callJson('in_vocative', writer)).toStrictEqual({ givenName: 'Тарасе' });
+    expect(host.callJson('in_vocative', person)).toStrictEqual({ givenName: 'Тарасе' });
   });
 
   it('should hide the internals of the module from extensions', () => {
@@ -207,6 +212,7 @@ describe('WebAssembly extension errors', () => {
       import shevchenko from 'shevchenko';
       export default () => ({
         fieldNames: [typeof globalThis.__shevchenko, typeof shevchenko.registerExtension],
+        afterInflect: async () => ({}),
       });`;
 
     expect(host.call('load_extension', source).body).toBe(
@@ -230,7 +236,7 @@ describe('WebAssembly extension errors', () => {
       'export default () => ({ fieldNames: [], afterInflect: async () => { throw Object.create(null); } });',
     );
 
-    const { status, body } = host.call('in_vocative', writer);
+    const { status, body } = host.call('in_vocative', person);
 
     expect(status).toBe(2);
     expect(JSON.parse(body)).toStrictEqual({
@@ -245,7 +251,7 @@ describe('WebAssembly extension errors', () => {
       'export default () => ({ fieldNames: [], afterInflect: async () => { throw "oops"; } });',
     );
 
-    const { status, body } = host.call('in_vocative', writer);
+    const { status, body } = host.call('in_vocative', person);
 
     expect(status).toBe(2);
     expect(JSON.parse(body)).toStrictEqual({ name: 'Error', message: 'oops' });
@@ -257,7 +263,7 @@ describe('WebAssembly extension errors', () => {
       'export default () => ({ fieldNames: [], afterInflect: async () => { throw new Error("oops"); } });',
     );
 
-    const { status, body } = host.call('in_vocative', writer);
+    const { status, body } = host.call('in_vocative', person);
 
     expect(status).toBe(2);
     expect(JSON.parse(body)).toMatchObject({

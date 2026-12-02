@@ -107,18 +107,6 @@ function libraryModuleSource(): string {
   ].join('\n');
 }
 
-function isExtension(value: unknown): value is ShevchenkoExtension {
-  if (typeof value !== 'object' || value == null) {
-    return false;
-  }
-  const { fieldNames, afterInflect } = value as Record<string, unknown>;
-  return (
-    Array.isArray(fieldNames) &&
-    fieldNames.every((fieldName) => typeof fieldName === 'string') &&
-    (afterInflect === undefined || typeof afterInflect === 'function')
-  );
-}
-
 function loadExtension(factory: unknown): [Status, string] {
   if (typeof factory !== 'function') {
     const error = new ExtensionError(
@@ -128,20 +116,17 @@ function loadExtension(factory: unknown): [Status, string] {
   }
 
   let extension: ShevchenkoExtension | undefined;
+  let returned = false;
   try {
-    // The check runs inside the factory that registerExtension calls, so a wrong result is not registered.
     registerExtension((context) => {
-      const created: unknown = (factory as ExtensionFactory)(context);
-      if (!isExtension(created)) {
-        throw new ExtensionError(
-          'The extension factory must return { fieldNames: string[], afterInflect?: function }.',
-        );
-      }
-      extension = created;
-      return created;
+      extension = (factory as ExtensionFactory)(context);
+      returned = true;
+      return extension;
     });
   } catch (error) {
-    return [Status.InvalidInput, describeError(error, true)];
+    // Once the factory has returned, only the library's check of its result throws, and that stack points into the bundle.
+    const reported = returned ? new ExtensionError((error as Error).message) : error;
+    return [Status.InvalidInput, describeError(reported, true)];
   }
 
   return [Status.Ok, JSON.stringify({ fieldNames: extension?.fieldNames ?? [] })];
