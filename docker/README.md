@@ -1,4 +1,4 @@
-# shevchenko.js HTTP API
+# shevchenko.js Docker (HTTP API)
 
 `tooleks/shevchenko` runs shevchenko.js as an HTTP service, so any language can decline Ukrainian personal names over HTTP.
 
