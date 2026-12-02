@@ -23,7 +23,7 @@ wget -qO- http://localhost:3000/
 ```
 
 ```json
-{"name":"shevchenko","version":"X.X.X"}
+{"name":"shevchenko","version":"X.X.X","extensions":[]}
 ```
 
 The API listens on port 3000. Set `WEBAPI_PORT` to use another port.
@@ -145,7 +145,7 @@ If the gender cannot be detected, `gender` is `null`.
 
 ## Errors
 
-If the request is invalid, the API responds with status 422 and the reason in `message`. If the API fails, it responds with status 500 and `{"message":"Internal Server Error"}`.
+If the request is invalid, the API responds with status 422 and the reason in `message`. If the API fails, for example when an extension throws, it responds with status 500 and `{"message":"Internal Server Error"}`.
 
 ### Invalid request
 
@@ -174,3 +174,54 @@ Content-Type: application/json; charset=utf-8
 }
 ```
 
+## Extensions
+
+Extensions add fields that the API declines together with the name.
+
+An extension is one file in the [format of the WebAssembly module](https://github.com/tooleks/shevchenko-js/tree/main/wasm#extension-format), so the same file works with both.
+
+Put the `.mjs` files of your extensions into a directory and mount it to `/app/extensions`. Other files are ignored.
+
+```bash
+docker run --name shevchenko -p 3000:3000 -v "$PWD/extensions":/app/extensions:ro -d tooleks/shevchenko
+```
+
+The extensions load when the container starts, in alphabetical order of their file names. If two of them return the same field, the response has the value of the later one. If an extension cannot be loaded, the container stops with an error.
+
+`GET /` lists the loaded extensions and their fields.
+
+```json
+{"name":"shevchenko","version":"X.X.X","extensions":[{"name":"custom-field-extension.mjs","fieldNames":["customField"]}]}
+```
+
+### Extension field declension
+
+Declines a field that an extension adds.
+
+#### HTTP request
+
+```http
+POST /instrumental HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "gender": "masculine",
+  "givenName": "Тарас",
+  "familyName": "Шевченко",
+  "customField": "друг"
+}
+```
+
+#### HTTP response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "givenName": "Тарасом",
+  "familyName": "Шевченком",
+  "customField": "другом"
+}
+```
