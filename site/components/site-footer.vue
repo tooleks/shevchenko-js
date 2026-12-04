@@ -167,7 +167,15 @@ const siteName = computed(() => {
     }
   }
 
+  a:has(.badge) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
   .badge {
+    flex: none;
     background: rgba(255, 255, 255, 0.1) !important;
     color: #e2e8f0;
     font-weight: 600;
