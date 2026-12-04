@@ -1,2 +1,2 @@
-wasmtime~=51.0.0
+wasmtime>=25
 pytest
