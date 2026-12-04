@@ -43,6 +43,9 @@
     "vue-router": "^4.4.5"
   },
   "overrides": {
-    "readdir-glob": "^4.0.0"
+    "readdir-glob": "^4.0.0",
+    "shevchenko-ext-military": {
+      "shevchenko": "$shevchenko"
+    }
   }
 }
