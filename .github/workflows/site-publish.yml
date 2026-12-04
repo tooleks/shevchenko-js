@@ -1,4 +1,4 @@
-name: Generate Static Website
+name: Publish Static Website
 
 on:
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    concurrency: site-generate
+    concurrency: site-publish
     permissions:
       pages: write
       id-token: write
