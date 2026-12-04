@@ -11,7 +11,7 @@ The example needs Python 3.11 or newer.
 3. Install wasmtime:
 
 ```bash
-pip install "wasmtime~=51.0.0"
+pip install "wasmtime>=25"
 ```
 
 ## Usage
