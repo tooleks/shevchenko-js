@@ -1,14 +1,14 @@
 # Python example
 
-`shevchenko_wasm.py` declines Ukrainian personal names in Python with [shevchenko.wasm](../../README.md) and [wasmtime-py](https://github.com/bytecodealliance/wasmtime-py). It is not published as a package: copy it into your project.
+`shevchenko_wasm.py` declines Ukrainian personal names in Python. It uses [shevchenko.wasm](../../README.md) and [wasmtime-py](https://github.com/bytecodealliance/wasmtime-py). It is not a published package. Copy it into your project.
 
 ## Setup
 
 The example needs Python 3.11 or newer.
 
 1. Copy `shevchenko_wasm.py` into your project.
-2. Download `shevchenko.wasm` from the [latest release](https://github.com/tooleks/shevchenko-js/releases/latest/download/shevchenko.wasm) and put it next to `shevchenko_wasm.py`.
-3. Install wasmtime.
+2. Download `shevchenko.wasm` from the [latest release](https://github.com/tooleks/shevchenko-js/releases/latest/download/shevchenko.wasm). Put it in the same directory as `shevchenko_wasm.py`.
+3. Install wasmtime:
 
 ```bash
 pip install "wasmtime~=51.0.0"
@@ -44,7 +44,7 @@ if gender is None:
 print(in_vocative(gender=gender, **name))
 ```
 
-Loads the module from another path.
+Loads the module from a different path.
 
 ```python
 from shevchenko_wasm import Shevchenko
@@ -66,19 +66,19 @@ print(name.extra_fields)  # {'custom_field': 'другом'}
 
 ## Notes
 
-* `gender` takes a `GrammaticalGender` or its string value, for example `"feminine"`.
-* Invalid input raises `InputValidationError`, a subclass of `ValueError`. A failure of the module raises `ShevchenkoRuntimeError`, and the next call starts a new module instance.
-* A `Shevchenko` object works in any thread: it keeps one module instance per thread. The module-level functions are the methods of one such object with the default settings.
-* The module compiles once per process, which takes a fraction of a second. Pass `compilation_cache=True` to `Shevchenko` to cache the compiled code on disk with [wasmtime's cache](https://bytecodealliance.github.io/wasmtime/cli-cache.html).
-* The functions are synchronous. In asyncio code, run them with `asyncio.to_thread`.
-* Forked processes, for example gunicorn workers, work. A child process reuses the code its parent compiled.
-* An extension is a file in the [extension format](../../README.md#extension-format).
-* An extension works only for the object that loaded it, in every thread, and every new module instance loads it again, for example after a failure or a fork. The module-level `load_extension` loads it for the module-level functions. A broken extension raises `ExtensionError`.
-* Fields of extensions use snake_case in Python, for example `custom_field` for `customField`. A field that no loaded extension declares raises `TypeError`.
+* `gender` accepts a `GrammaticalGender` or its string value, for example `"feminine"`.
+* Invalid input raises `InputValidationError`, a subclass of `ValueError`. If the module fails, the call raises `ShevchenkoRuntimeError`, and the next call creates a new module instance.
+* You can use a `Shevchenko` object from any thread. It keeps one module instance for each thread. The module-level functions are methods of one such object with the default settings.
+* The module compiles once per process. This takes less than a second. To cache the compiled code on disk, pass `compilation_cache=True` to `Shevchenko`. This uses the [wasmtime cache](https://bytecodealliance.github.io/wasmtime/cli-cache.html).
+* The functions are synchronous. In asyncio code, call them with `asyncio.to_thread`.
+* Forked processes, for example gunicorn workers, are supported. A child process uses the code that its parent compiled.
+* An extension is a single JavaScript file in the [extension format](../../README.md#extension-format).
+* An extension works only for the object that loaded it. It works in all threads. Each new module instance loads it again, for example after a failure or a fork. The module-level `load_extension` loads an extension for the module-level functions. If an extension is broken, the call raises `ExtensionError`.
+* In Python, extension fields use snake_case, for example `custom_field` for `customField`. A field that no loaded extension declares raises `TypeError`.
 
 ## Tests
 
-The tests use the module built from this repository.
+The tests use the module that you build from this repository.
 
 ```bash
 npm run build:wasm
