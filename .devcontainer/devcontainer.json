@@ -25,6 +25,7 @@
         "anthropic.claude-code",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
+        "ms-vscode.cpptools",
         "Vue.volar"
       ],
       "settings": {
