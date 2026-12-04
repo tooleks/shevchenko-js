@@ -174,6 +174,35 @@ describe('WebAssembly errors', () => {
     expect(JSON.parse(body)).not.toHaveProperty('stack');
   });
 
+  it.for(['[', '{"a":'])('should reject input nested deeper than 64 levels (%s)', (open) => {
+    const { status, body } = host.call('in_vocative', open.repeat(100_000));
+
+    expect(status).toBe(1);
+    expect(JSON.parse(body)).toStrictEqual({
+      name: 'InputValidationError',
+      message: 'The input is nested deeper than 64 levels.',
+    });
+    expect(host.call('in_vocative', taras).status).toBe(0);
+  });
+
+  it('should accept input nested 64 levels deep', () => {
+    const nested = '['.repeat(63) + ']'.repeat(63);
+    const { body } = host.call(
+      'in_vocative',
+      `{"gender":"masculine","givenName":"Тарас","x":${nested}}`,
+    );
+
+    expect(JSON.parse(body)).toStrictEqual({ givenName: 'Тарасе' });
+  });
+
+  it('should not count brackets inside strings as nesting', () => {
+    const brackets = '[{\\"'.repeat(100);
+
+    expect(
+      host.callJson('in_vocative', `{"gender":"masculine","givenName":"Тарас","x":"${brackets}"}`),
+    ).toStrictEqual({ givenName: 'Тарасе' });
+  });
+
   it.for([
     ['a lone continuation byte', [0x80]],
     ['an overlong encoding', [0xc0, 0xaf]],

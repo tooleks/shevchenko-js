@@ -13,6 +13,17 @@
 
 #define ABI_VERSION 1
 
+#define MAX_JSON_DEPTH 64
+
+/*
+ * QuickJS counts only the stack in linear memory, but the host's own stack grows too and runs out first at the default
+ * 1 MiB, which traps. 256 KiB allows about 780 nested JavaScript calls and throws a RangeError on hosts with a 512 KiB
+ * stack. Recursion in QuickJS's parsers and JSON uses no linear memory, so this limit does not stop it.
+ */
+#define JS_STACK_SIZE (256 * 1024)
+
+#define STRINGIFY_(x) #x
+#define STRINGIFY(x) STRINGIFY_(x)
 #define EXPORT(name) __attribute__((export_name(#name)))
 
 enum {
@@ -94,7 +105,8 @@ static JSValue to_string_or(JSValue value, const char *fallback)
 /* Serializes {name, message, stack} of a thrown value into the result buffer. */
 static int32_t set_error_from_js(int32_t status, JSValueConst error)
 {
-    JSValue obj = JS_NewObject(ctx);
+    /* Without a prototype, setters and toJSON that an extension adds to Object.prototype do not run here. */
+    JSValue obj = JS_NewObjectProto(ctx, JS_NULL);
     if (JS_IsError(error)) {
         JS_SetPropertyStr(ctx, obj, "name", to_string_or(JS_GetPropertyStr(ctx, error, "name"), "Error"));
         JS_SetPropertyStr(ctx, obj, "message",
@@ -253,6 +265,7 @@ static int32_t initialize(void)
     if (!ctx)
         return set_static_error(STATUS_INTERNAL_ERROR,
                                 "{\"name\":\"InternalError\",\"message\":\"Could not create the JavaScript runtime.\"}");
+    JS_SetMaxStackSize(rt, JS_STACK_SIZE);
 
     JSValue module = JS_ReadObject(ctx, shevchenko_bytecode, shevchenko_bytecode_size, JS_READ_OBJ_BYTECODE);
     if (JS_IsException(module))
@@ -340,6 +353,33 @@ static bool is_valid_utf8(const uint8_t *s, size_t len)
     return true;
 }
 
+/*
+ * JSON.parse recurses once per level of nesting on the host's stack only, so JS_STACK_SIZE does not stop it and deep
+ * input traps. The input is a flat object, so deeper input is rejected before it is parsed.
+ */
+static bool exceeds_json_depth(const uint8_t *s, size_t len)
+{
+    size_t depth = 0;
+    bool in_string = false;
+    for (size_t i = 0; i < len; i++) {
+        uint8_t c = s[i];
+        if (in_string) {
+            if (c == '\\')
+                i++;
+            else if (c == '"')
+                in_string = false;
+        } else if (c == '"') {
+            in_string = true;
+        } else if (c == '[' || c == '{') {
+            if (++depth > MAX_JSON_DEPTH)
+                return true;
+        } else if ((c == ']' || c == '}') && depth > 0) {
+            depth--;
+        }
+    }
+    return false;
+}
+
 /* Reads the [status, body] pair that the bundle's functions return into the result buffer. */
 static int32_t set_result_from_pair(JSValueConst pair)
 {
@@ -364,6 +404,10 @@ static int32_t invoke(const char *function_name, const uint8_t *input, size_t le
     if (!is_valid_utf8(input, len))
         return set_static_error(STATUS_INVALID_INPUT,
                                 "{\"name\":\"EncodingError\",\"message\":\"The input is not valid UTF-8.\"}");
+    if (exceeds_json_depth(input, len))
+        return set_static_error(STATUS_INVALID_INPUT,
+                                "{\"name\":\"InputValidationError\",\"message\":\"The input is nested deeper than "
+                                STRINGIFY(MAX_JSON_DEPTH) " levels.\"}");
 
     JSValue args[2] = {
         JS_NewString(ctx, function_name),

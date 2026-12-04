@@ -230,6 +230,26 @@ describe('WebAssembly extension errors', () => {
     expect(JSON.parse(body).name).toBe('ExtensionError');
   });
 
+  it('should report the error of an extension that adds setters to Object.prototype', () => {
+    const source = `
+      Object.defineProperty(Object.prototype, 'name', { set() {}, configurable: true });
+      Object.defineProperty(Object.prototype, 'toJSON', { value: () => 'hijacked', configurable: true });
+      throw new Error('boom');`;
+
+    const { status, body } = host.call('load_extension', source);
+
+    expect(status).toBe(1);
+    expect(JSON.parse(body)).toMatchObject({ name: 'Error', message: 'boom' });
+  });
+
+  it('should throw a RangeError, not trap, on deep recursion in an extension', () => {
+    const { status, body } = host.call('load_extension', 'function f() { return f() + 1; } f();');
+
+    expect(status).toBe(1);
+    expect(JSON.parse(body)).toMatchObject({ name: 'RangeError' });
+    expect(host.callJson('in_vocative', person)).toStrictEqual({ givenName: 'Тарасе' });
+  });
+
   it('should report a thrown value that cannot be converted to a string', () => {
     host.call(
       'load_extension',
