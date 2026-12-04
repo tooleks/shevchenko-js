@@ -121,6 +121,8 @@
   "military.resources.sourceCode.text": "Код і релізи розширення на GitHub.",
   "military.resources.library.title": "Бібліотека shevchenko.js",
   "military.resources.library.text": "Відмінювання прізвищ, імен та по батькові.",
+  "slideshow.next": "Наступний приклад",
   "slideshow.pause": "Призупинити слайдшоу",
-  "slideshow.play": "Продовжити слайдшоу"
+  "slideshow.play": "Продовжити слайдшоу",
+  "slideshow.previous": "Попередній приклад"
 }

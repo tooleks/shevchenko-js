@@ -131,4 +131,42 @@ describe('declension slideshow', () => {
 
     await vi.waitFor(() => expect(getSlide(wrapper)).toBe('Іване Франку'));
   });
+  it('keeps the elapsed time when the mouse leaves the slideshow', async () => {
+    const wrapper = await mountSuspended(DeclensionSlideshow, { props });
+    const slideshow = wrapper.get('.slideshow');
+
+    await vi.advanceTimersByTimeAsync(SLIDE_DURATION * 0.6);
+    await slideshow.trigger('pointerenter', { pointerType: 'mouse' });
+    await slideshow.trigger('pointerleave', { pointerType: 'mouse' });
+    await vi.advanceTimersByTimeAsync(SLIDE_DURATION * 0.4);
+
+    await vi.waitFor(() => expect(getSlide(wrapper)).toBe('Іване Франку'));
+  });
+
+  it('shows the next and previous slides on demand', async () => {
+    const wrapper = await mountSuspended(DeclensionSlideshow, { props });
+
+    await wrapper.get('.slideshow-next').trigger('click');
+    await vi.waitFor(() => expect(getSlide(wrapper)).toBe('Іване Франку'));
+
+    await wrapper.get('.slideshow-prev').trigger('click');
+    await vi.waitFor(() => expect(getSlide(wrapper)).toBe('Тарасе Шевченку'));
+
+    await wrapper.get('.slideshow-prev').trigger('click');
+    await vi.waitFor(() => expect(getSlide(wrapper)).toBe('Іване Франку'));
+  });
+
+  it('restarts the timer after switching slides manually', async () => {
+    const wrapper = await mountSuspended(DeclensionSlideshow, { props });
+
+    await vi.advanceTimersByTimeAsync(SLIDE_DURATION * 0.6);
+    await wrapper.get('.slideshow-next').trigger('click');
+    await vi.advanceTimersByTimeAsync(SLIDE_DURATION * 0.6);
+
+    expect(getSlide(wrapper)).toBe('Іване Франку');
+
+    await vi.advanceTimersByTimeAsync(SLIDE_DURATION * 0.4);
+
+    await vi.waitFor(() => expect(getSlide(wrapper)).toBe('Тарасе Шевченку'));
+  });
 });

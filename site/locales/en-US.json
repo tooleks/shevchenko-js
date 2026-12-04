@@ -121,6 +121,8 @@
   "military.resources.sourceCode.text": "Code and releases of the extension on GitHub.",
   "military.resources.library.title": "shevchenko.js library",
   "military.resources.library.text": "Declension of family names, given names and patronymics.",
+  "slideshow.next": "Next example",
   "slideshow.pause": "Pause slideshow",
-  "slideshow.play": "Resume slideshow"
+  "slideshow.play": "Resume slideshow",
+  "slideshow.previous": "Previous example"
 }

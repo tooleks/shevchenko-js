@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch, type PropType } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch, type PropType } from 'vue';
 import * as shevchenko from 'shevchenko';
 
 export type SlideshowField = Exclude<keyof shevchenko.DeclensionInput, 'gender'>;
@@ -59,15 +59,6 @@ async function showSlide(index: number): Promise<void> {
   progressCycle.value++;
 }
 
-const { pause, resume } = useIntervalFn(
-  () => {
-    slideIndex = (slideIndex + 1) % slides.length;
-    showSlide(slideIndex);
-  },
-  SLIDE_DURATION,
-  { immediate: false },
-);
-
 const isMounted = useMounted();
 const preferredMotion = usePreferredReducedMotion();
 const isReducedMotion = computed(() => isMounted.value && preferredMotion.value === 'reduce');
@@ -84,6 +75,34 @@ const isPlaying = computed(
     isWindowFocused.value,
 );
 
+let remainingTime = SLIDE_DURATION;
+let timerStartedAt = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function startTimer(): void {
+  timerStartedAt = Date.now();
+  timer = setTimeout(() => goToSlide(slideIndex + 1), remainingTime);
+}
+
+function stopTimer(): void {
+  if (timer === undefined) {
+    return;
+  }
+  clearTimeout(timer);
+  timer = undefined;
+  remainingTime = Math.max(0, remainingTime - (Date.now() - timerStartedAt));
+}
+
+function goToSlide(index: number): void {
+  stopTimer();
+  slideIndex = (index + slides.length) % slides.length;
+  remainingTime = SLIDE_DURATION;
+  showSlide(slideIndex);
+  if (isPlaying.value) {
+    startTimer();
+  }
+}
+
 function setHovered(event: PointerEvent, hovered: boolean): void {
   if (event.pointerType === 'mouse') {
     isHovered.value = hovered;
@@ -94,14 +113,21 @@ watch(isReducedMotion, (reduced) => {
   isPaused.value = reduced;
 });
 
-watch(isPlaying, (playing) => {
-  if (playing) {
-    progressCycle.value++;
-    resume();
-  } else {
-    pause();
+watch(isPaused, (paused) => {
+  if (!paused) {
+    remainingTime = SLIDE_DURATION;
   }
 });
+
+watch(isPlaying, (playing) => {
+  if (playing) {
+    startTimer();
+  } else {
+    stopTimer();
+  }
+});
+
+onBeforeUnmount(stopTimer);
 
 await showSlide(slideIndex);
 </script>
@@ -118,17 +144,39 @@ await showSlide(slideIndex);
           ><span></span><span></span><span></span
         ></span>
         <!-- prettier-ignore -->
-        <code class="slideshow-call" aria-hidden="true">shevchenko.<span class="slideshow-function">{{ inflectorName }}</span>(input)</code>
+        <code class="slideshow-call" aria-hidden="true">shevchenko.<span class="slideshow-function">{{ inflectorName }}</span>(name)</code>
 
-        <button
-          type="button"
-          class="slideshow-toggle"
-          :aria-label="isPaused ? $t('slideshow.play') : $t('slideshow.pause')"
-          :title="isPaused ? $t('slideshow.play') : $t('slideshow.pause')"
-          @click="isPaused = !isPaused"
-        >
-          <i :class="isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
-        </button>
+        <div class="slideshow-controls">
+          <button
+            type="button"
+            class="slideshow-control slideshow-prev"
+            :aria-label="$t('slideshow.previous')"
+            :title="$t('slideshow.previous')"
+            @click="goToSlide(slideIndex - 1)"
+          >
+            <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="slideshow-control slideshow-toggle"
+            :aria-label="isPaused ? $t('slideshow.play') : $t('slideshow.pause')"
+            :title="isPaused ? $t('slideshow.play') : $t('slideshow.pause')"
+            @click="isPaused = !isPaused"
+          >
+            <i :class="isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            class="slideshow-control slideshow-next"
+            :aria-label="$t('slideshow.next')"
+            :title="$t('slideshow.next')"
+            @click="goToSlide(slideIndex + 1)"
+          >
+            <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+          </button>
+        </div>
 
         <span
           v-if="isMounted && !isPaused"
@@ -220,13 +268,18 @@ await showSlide(slideIndex);
   color: #d2a8ff;
 }
 
-.slideshow-toggle {
-  display: grid;
+.slideshow-controls {
+  display: flex;
   flex: none;
+  gap: 0.125rem;
+  margin-left: auto;
+}
+
+.slideshow-control {
+  display: grid;
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  margin-left: auto;
   padding: 0;
   border: 0;
   border-radius: 50%;
