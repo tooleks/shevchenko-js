@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useAnnouncer } from '~/composables/announcer';
+import { useStatusAnnouncer } from '~/composables/announcer';
 
-const { message: announcement } = useAnnouncer();
+const { message: announcement } = useStatusAnnouncer();
 </script>
 
 <template>

@@ -21,26 +21,28 @@ describe('code tabs', () => {
 
   it('switches the shown code and marks the pressed button', async () => {
     const wrapper = await mountSuspended(CodeTabs, { props, attachTo: document.body });
-    const [commonJsButton, esModulesButton] = wrapper.findAll('button.segmented-option');
+    const buttons = wrapper.findAll('button.segmented-option');
+    const commonJsButton = buttons[0]!;
+    const esModulesButton = buttons[1]!;
     const descriptions = wrapper.findAll('.code-tabs-description');
 
     expect(commonJsButton.attributes('aria-pressed')).toBe('true');
     expect(esModulesButton.attributes('aria-pressed')).toBe('false');
-    expect(descriptions[0].isVisible()).toBe(true);
-    expect(descriptions[1].isVisible()).toBe(false);
+    expect(descriptions[0]!.isVisible()).toBe(true);
+    expect(descriptions[1]!.isVisible()).toBe(false);
 
     await esModulesButton.trigger('click');
 
     expect(commonJsButton.attributes('aria-pressed')).toBe('false');
     expect(esModulesButton.attributes('aria-pressed')).toBe('true');
-    expect(descriptions[0].isVisible()).toBe(false);
-    expect(descriptions[1].isVisible()).toBe(true);
+    expect(descriptions[0]!.isVisible()).toBe(false);
+    expect(descriptions[1]!.isVisible()).toBe(true);
     wrapper.unmount();
   });
 
   it('reports the clicked tab', async () => {
     const wrapper = await mountSuspended(CodeTabs, { props });
-    const [, esModulesButton] = wrapper.findAll('button.segmented-option');
+    const esModulesButton = wrapper.findAll('button.segmented-option')[1]!;
 
     await esModulesButton.trigger('click');
 
@@ -52,22 +54,24 @@ describe('code tabs', () => {
       props: { ...props, activeTabId: 'es-modules' },
       attachTo: document.body,
     });
-    const [commonJsButton, esModulesButton] = wrapper.findAll('button.segmented-option');
+    const buttons = wrapper.findAll('button.segmented-option');
+    const commonJsButton = buttons[0]!;
+    const esModulesButton = buttons[1]!;
     const descriptions = wrapper.findAll('.code-tabs-description');
 
     expect(esModulesButton.attributes('aria-pressed')).toBe('true');
-    expect(descriptions[1].isVisible()).toBe(true);
+    expect(descriptions[1]!.isVisible()).toBe(true);
 
     await commonJsButton.trigger('click');
 
     expect(esModulesButton.attributes('aria-pressed')).toBe('true');
-    expect(descriptions[1].isVisible()).toBe(true);
+    expect(descriptions[1]!.isVisible()).toBe(true);
 
     await wrapper.setProps({ activeTabId: 'commonjs' });
 
     expect(commonJsButton.attributes('aria-pressed')).toBe('true');
-    expect(descriptions[0].isVisible()).toBe(true);
-    expect(descriptions[1].isVisible()).toBe(false);
+    expect(descriptions[0]!.isVisible()).toBe(true);
+    expect(descriptions[1]!.isVisible()).toBe(false);
     wrapper.unmount();
   });
 });

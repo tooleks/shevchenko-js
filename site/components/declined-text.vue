@@ -17,7 +17,7 @@ function getCommonPrefixLength(first: string, second: string): number {
   while (
     length < first.length &&
     length < second.length &&
-    first[length].toLowerCase() === second[length].toLowerCase()
+    first.charAt(length).toLowerCase() === second.charAt(length).toLowerCase()
   ) {
     length++;
   }

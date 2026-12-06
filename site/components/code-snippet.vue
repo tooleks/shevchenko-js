@@ -116,7 +116,9 @@ const isMultiline = computed(() => code.value.includes('\n'));
   color: #94a3b8;
   cursor: pointer;
   transform: translateY(-50%);
-  transition: color 0.15s, background-color 0.15s;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 
   &:hover {
     background: #1e293b;

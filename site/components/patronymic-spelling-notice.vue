@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { type PropType, toRefs, computed } from 'vue';
-import * as shevchenko from 'shevchenko';
+import type * as shevchenko from 'shevchenko';
 
 const props = defineProps({
-  anthroponym: { type: Object as PropType<shevchenko.DeclensionInput>, required: true },
+  anthroponym: { type: Object as PropType<shevchenko.GenderDetectionInput>, required: true },
 });
 
 defineEmits(['patronymic-name-correction']);

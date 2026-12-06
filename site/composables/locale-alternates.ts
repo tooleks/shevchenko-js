@@ -11,11 +11,11 @@ export function useLocaleAlternates(path: string) {
   useHead({
     link: [
       ...LOCALES.map((locale) => ({
-        rel: 'alternate',
-        hreflang: locale.split('-')[0],
+        rel: 'alternate' as const,
+        hreflang: new Intl.Locale(locale).language,
         href: getLocaleUrl(locale),
       })),
-      { rel: 'alternate', hreflang: 'x-default', href: getLocaleUrl(DEFAULT_LOCALE) },
+      { rel: 'alternate' as const, hreflang: 'x-default', href: getLocaleUrl(DEFAULT_LOCALE) },
     ],
   });
 

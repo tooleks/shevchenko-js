@@ -3,14 +3,14 @@ import enUS from '~/locales/en-US.json';
 import ukUA from '~/locales/uk-UA.json';
 import { DEFAULT_LOCALE, type LocaleName } from '~/utils/locale';
 
-declare module 'vue-router' {
-  interface RouteMeta {
+declare module '#app' {
+  interface PageMeta {
     locale?: LocaleName;
   }
 }
 
 type MessageSchema = typeof enUS & typeof ukUA;
-type MessageDictionary = any;
+type MessageDictionary = Partial<Record<string, string>>;
 
 const FALLBACK_LOCALE: LocaleName = 'en-US';
 
@@ -18,9 +18,9 @@ export default defineNuxtPlugin(({ vueApp }) => {
   const i18n = createI18n<MessageSchema, LocaleName, false>({
     legacy: false,
     globalInjection: true,
-    messageResolver: (dict: MessageDictionary, path: string) => {
-      const message = dict[path];
-      return message != null ? message : null;
+    messageResolver: (dict, path) => {
+      const message = (dict as MessageDictionary)[path];
+      return message ?? null;
     },
     locale: DEFAULT_LOCALE,
     fallbackLocale: FALLBACK_LOCALE,
@@ -37,9 +37,9 @@ export default defineNuxtPlugin(({ vueApp }) => {
   const router = useRouter();
   const originalResolve = router.resolve.bind(router);
 
-  // @ts-ignore
+  // @ts-expect-error -- vue-router's typed resolve() overloads do not accept a plain function
   router.resolve = function (to, current, append) {
-    // @ts-ignore
+    // @ts-expect-error -- forwards the legacy third argument to the original resolve()
     const resolved = originalResolve(to, current, append);
     resolved.href = getI18nPath(i18n.global.locale.value, resolved.href);
     return resolved;

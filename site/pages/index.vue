@@ -19,11 +19,11 @@ useHead({
     //
     { rel: 'canonical', href: canonicalUrl },
   ],
+  meta: [{ name: 'keywords', content: $t('website.keywords') }],
 });
 
 useSeoMeta({
   description: pageDescription,
-  keywords: $t('website.keywords'),
   ogImage: getAbsoluteUrl('/preview-608x608.jpg'),
   ogImageWidth: 608,
   ogImageHeight: 608,

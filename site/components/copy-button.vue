@@ -2,7 +2,7 @@
 import { useClipboard } from '@vueuse/core';
 import { computed, toRefs } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAnnouncer } from '~/composables/announcer';
+import { useStatusAnnouncer } from '~/composables/announcer';
 
 const props = defineProps({
   source: { type: String, required: true },
@@ -24,7 +24,7 @@ const { copy, copied } = useClipboard({
 });
 
 const { t: $t } = useI18n();
-const { announce } = useAnnouncer();
+const { announce } = useStatusAnnouncer();
 
 async function handleClick(): Promise<void> {
   await copy();

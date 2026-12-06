@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import DeclensionDemoSection from '~/components/declension-demo-section.vue';
-import { useAnnouncer } from '~/composables/announcer';
+import { useStatusAnnouncer } from '~/composables/announcer';
 
 type Wrapper = Awaited<ReturnType<typeof mountSuspended<typeof DeclensionDemoSection>>>;
 
@@ -229,7 +229,7 @@ describe('declension results', () => {
 
   it('announces that the declension result was copied', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
-    const { message } = useAnnouncer();
+    const { message } = useStatusAnnouncer();
 
     await wrapper.get('#copy-genitive-case-button').trigger('click');
 

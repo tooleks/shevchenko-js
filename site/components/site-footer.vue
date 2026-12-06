@@ -5,7 +5,7 @@ import { useAbsoluteUrl } from '~/composables/absolute-url';
 const appConfig = useAppConfig();
 const runtimeConfig = useRuntimeConfig();
 const { getAbsoluteUrl } = useAbsoluteUrl();
-const currentTime = useNow({ interval: 60_000 });
+const currentTime = useNow({ scheduler: (callback) => useIntervalFn(callback, 60_000) });
 
 const currentYear = computed(() => currentTime.value.getFullYear());
 const siteName = computed(() => {

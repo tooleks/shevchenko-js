@@ -22,13 +22,13 @@ function highlight(element: HTMLElement, { code, language }: HighlightJsOptions)
 export default defineNuxtPlugin(({ vueApp }) => {
   vueApp.directive<HTMLElement, HighlightJsOptions>('highlight-js', {
     beforeMount(element, binding) {
-      if (process.client) {
+      if (import.meta.client) {
         highlight(element, binding.value);
       }
     },
     updated(element, { value, oldValue }) {
       const isChanged = value.code !== oldValue?.code || value.language !== oldValue?.language;
-      if (process.client && isChanged) {
+      if (import.meta.client && isChanged) {
         highlight(element, value);
       }
     },

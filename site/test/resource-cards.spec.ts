@@ -24,7 +24,9 @@ const resources = [
 describe('resource cards', () => {
   it('tells screen reader users that an external resource opens in a new tab', async () => {
     const wrapper = await mountSuspended(ResourceCards, { props: { resources } });
-    const [external, internal] = wrapper.findAll('.resource');
+    const resourceElements = wrapper.findAll('.resource');
+    const external = resourceElements[0]!;
+    const internal = resourceElements[1]!;
 
     expect(external.attributes('target')).toBe('_blank');
     expect(external.get('.visually-hidden').text()).toBe('(відкривається в новій вкладці)');

@@ -35,6 +35,10 @@ type FormData = {
   patronymicName?: string;
 };
 
+function isGenderAutoDetect(gender: FormData['gender']): boolean {
+  return gender === GENDER_AUTO_DETECT;
+}
+
 const formData = reactive<FormData>({
   gender: GENDER_AUTO_DETECT,
   autoDetectedGender: demoDeclensionInput.gender,
@@ -69,11 +73,11 @@ function isValidFormData(formData: Partial<FormData>): formData is FormData {
   return Boolean(
     (formData.gender === GENDER_AUTO_DETECT ||
       Object.values(shevchenko.GrammaticalGender).includes(formData.gender)) &&
-      (formData.militaryAppointment ||
-        formData.militaryRank ||
-        formData.familyName ||
-        formData.givenName ||
-        formData.patronymicName),
+    (formData.militaryAppointment ||
+      formData.militaryRank ||
+      formData.familyName ||
+      formData.givenName ||
+      formData.patronymicName),
   );
 }
 
@@ -275,7 +279,7 @@ await inflect(demoDeclensionInput);
                 />
                 <label class="segmented-option" :for="`gender-${genderOption ?? 'auto'}`">
                   {{ $t(`grammaticalGender.${genderOption}`) }}
-                  <span v-if="genderOption === GENDER_AUTO_DETECT" class="demo-detected-gender">
+                  <span v-if="isGenderAutoDetect(genderOption)" class="demo-detected-gender">
                     ({{ $t(`grammaticalGender.${formData.autoDetectedGender}`) }})
                   </span>
                 </label>
@@ -294,7 +298,7 @@ await inflect(demoDeclensionInput);
             </small>
 
             <small
-              v-else-if="formData.gender === GENDER_AUTO_DETECT"
+              v-else-if="isGenderAutoDetect(formData.gender)"
               id="gender-auto-detection-hint"
               class="d-block form-text text-muted"
             >
@@ -595,7 +599,10 @@ await inflect(demoDeclensionInput);
   background: transparent;
   color: var(--site-muted);
   cursor: pointer;
-  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
 
   &:hover {
     border-color: var(--site-line);

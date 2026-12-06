@@ -1,4 +1,4 @@
-import { getAbsoluteUrl } from './composables/absolute-url';
+import { getAbsoluteUrl } from './utils/absolute-url';
 import { DEFAULT_LOCALE, LOCALES } from './utils/locale';
 import config from './config';
 

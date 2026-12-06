@@ -72,11 +72,8 @@ defineProps({
   }
 
   &::before {
-    background: radial-gradient(
-        48rem 26rem at 100% 0%,
-        rgba(var(--site-yellow-rgb), 0.22),
-        transparent 70%
-      ),
+    background:
+      radial-gradient(48rem 26rem at 100% 0%, rgba(var(--site-yellow-rgb), 0.22), transparent 70%),
       radial-gradient(40rem 28rem at 0% 0%, rgba(var(--site-blue-rgb), 0.12), transparent 70%);
   }
 
@@ -177,7 +174,9 @@ defineProps({
   background: transparent;
   color: var(--site-muted);
   cursor: pointer;
-  transition: color 0.15s, background-color 0.15s;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 
   &:hover {
     background: var(--site-surface-strong);

@@ -24,14 +24,14 @@ const inflectors: Record<shevchenko.GrammaticalCase, typeof shevchenko.inNominat
 };
 
 const inflectorName = computed(
-  () => `in${props.grammaticalCase[0].toUpperCase()}${props.grammaticalCase.slice(1)}`,
+  () => `in${props.grammaticalCase.charAt(0).toUpperCase()}${props.grammaticalCase.slice(1)}`,
 );
 
 function shuffleAfterFirst<T>(items: T[]): T[] {
   const result = [...items];
   for (let index = result.length - 1; index > 1; index--) {
     const randomIndex = 1 + Math.floor(Math.random() * index);
-    [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+    [result[index], result[randomIndex]] = [result[randomIndex]!, result[index]!];
   }
   return result;
 }
@@ -54,6 +54,9 @@ let slideIndex = 0;
 
 async function showSlide(index: number): Promise<void> {
   const input = slides[index];
+  if (input == null) {
+    return;
+  }
   const output = await inflectors[props.grammaticalCase](input);
   slide.value = { nominative: getText(input), inflected: getText(output) };
   progressCycle.value++;
@@ -216,11 +219,8 @@ await showSlide(slideIndex);
     position: absolute;
     inset: -1.5rem;
     z-index: -1;
-    background: radial-gradient(
-        circle at 20% 15%,
-        rgba(var(--site-blue-rgb), 0.35),
-        transparent 55%
-      ),
+    background:
+      radial-gradient(circle at 20% 15%, rgba(var(--site-blue-rgb), 0.35), transparent 55%),
       radial-gradient(circle at 85% 90%, rgba(var(--site-yellow-rgb), 0.45), transparent 55%);
     filter: blur(28px);
   }
@@ -231,7 +231,9 @@ await showSlide(slideIndex);
   overflow: hidden;
   border-radius: var(--site-radius-xl);
   background: #0f172a;
-  box-shadow: 0 30px 60px -24px rgba(15, 23, 42, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 30px 60px -24px rgba(15, 23, 42, 0.55),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
   color: #e2e8f0;
 }
 
@@ -287,7 +289,9 @@ await showSlide(slideIndex);
   color: #64748b;
   font-size: 0.6875rem;
   cursor: pointer;
-  transition: color 0.15s, background-color 0.15s;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 
   &:hover {
     background: rgba(255, 255, 255, 0.06);
@@ -378,7 +382,9 @@ await showSlide(slideIndex);
 
 .slideshow-enter-active,
 .slideshow-leave-active {
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
 }
 
 .slideshow-enter-from {

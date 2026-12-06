@@ -20,6 +20,7 @@ useHead({
     //
     { rel: 'canonical', href: canonicalUrl },
   ],
+  meta: [{ name: 'keywords', content: $t('website.keywords.military') }],
   bodyAttrs: {
     'data-theme': 'military',
   },
@@ -27,7 +28,6 @@ useHead({
 
 useSeoMeta({
   description: pageDescription,
-  keywords: $t('website.keywords.military'),
   ogImage: getAbsoluteUrl('/preview-608x608.jpg'),
   ogImageWidth: 608,
   ogImageHeight: 608,

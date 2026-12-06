@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
 
-export function useAnnouncer() {
+export function useStatusAnnouncer() {
   const message = useState('announcement', () => '');
 
   async function announce(text: string): Promise<void> {
