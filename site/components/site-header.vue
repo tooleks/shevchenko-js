@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAbsoluteUrl } from '~/composables/absolute-url';
 import { DEFAULT_LOCALE, LOCALES, type LocaleName } from '~/utils/locale';
@@ -10,6 +10,10 @@ const i18n = useI18n();
 const { getAbsoluteUrl } = useAbsoluteUrl();
 
 const localeLabels: Record<LocaleName, string> = { 'uk-UA': 'UA', 'en-US': 'EN' };
+
+const alternateLocale = computed(
+  () => LOCALES.find((locale) => locale !== i18n.locale.value) ?? DEFAULT_LOCALE,
+);
 
 function getLocaleUrl(switchLocale: LocaleName): string {
   let fullPath = route.fullPath;
@@ -104,22 +108,17 @@ watch(() => route.fullPath, closeNavbar);
           </ul>
 
           <div class="site-nav-actions">
-            <div class="site-locale-switch" role="group" :aria-label="$t('website.language')">
-              <a
-                v-for="locale in LOCALES"
-                :key="locale"
-                class="site-locale-option"
-                :class="{ active: locale === $i18n.locale }"
-                :href="getLocaleUrl(locale)"
-                :hreflang="locale"
-                :lang="locale"
-                :title="$t(`website.locale.${locale}`)"
-                :aria-label="getLocaleAccessibleName(locale)"
-                :aria-current="locale === $i18n.locale ? 'true' : undefined"
-              >
-                {{ localeLabels[locale] }}
-              </a>
-            </div>
+            <a
+              class="site-locale-link"
+              :href="getLocaleUrl(alternateLocale)"
+              :hreflang="alternateLocale"
+              :lang="alternateLocale"
+              :title="$t(`website.locale.${alternateLocale}`)"
+              :aria-label="getLocaleAccessibleName(alternateLocale)"
+            >
+              <i class="fa-solid fa-globe" aria-hidden="true"></i>
+              {{ localeLabels[alternateLocale] }}
+            </a>
 
             <a
               class="site-github-link"
@@ -230,33 +229,7 @@ watch(() => route.fullPath, closeNavbar);
   }
 }
 
-.site-locale-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--site-surface-strong);
-}
-
-.site-locale-option {
-  padding: 0.25rem 0.625rem;
-  border-radius: 999px;
-  color: var(--site-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-decoration: none;
-
-  &:hover {
-    color: var(--site-ink);
-  }
-
-  &.active {
-    background: #fff;
-    color: var(--site-ink);
-    box-shadow: var(--site-shadow-sm);
-  }
-}
-
+.site-locale-link,
 .site-github-link {
   display: inline-flex;
   align-items: center;
@@ -273,6 +246,17 @@ watch(() => route.fullPath, closeNavbar);
   &:hover {
     background: var(--site-surface-strong);
     color: var(--site-ink);
+  }
+}
+
+.site-locale-link {
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  .fa-globe {
+    color: var(--site-muted);
+    font-size: 1rem;
   }
 }
 
