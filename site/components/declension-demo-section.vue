@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref } from 'vue';
 import * as shevchenko from 'shevchenko';
-import { isEqual } from 'lodash-es';
+import { pickBy } from 'lodash-es';
 
 const demoDeclensionInput: shevchenko.DeclensionInput = {
   gender: shevchenko.GrammaticalGender.MASCULINE,
@@ -10,21 +10,15 @@ const demoDeclensionInput: shevchenko.DeclensionInput = {
   patronymicName: 'Григорович',
 };
 
-function isDemoDeclensionInput(
-  declensionInput: Partial<shevchenko.DeclensionInput>,
-): declensionInput is shevchenko.DeclensionInput {
-  return isEqual(declensionInput, demoDeclensionInput);
-}
-
 const router = useRouter();
 
 const GENDER_AUTO_DETECT = undefined;
 const genderOptions = [GENDER_AUTO_DETECT, ...Object.values(shevchenko.GrammaticalGender)];
 const [hasGenderDetectionError, showGenderDetectionError] = useToggle(false);
+const detectedGender = ref<shevchenko.GrammaticalGender>(demoDeclensionInput.gender);
 
 type FormData = {
   gender: shevchenko.GrammaticalGender | typeof GENDER_AUTO_DETECT;
-  autoDetectedGender: shevchenko.GrammaticalGender;
   familyName?: string;
   givenName?: string;
   patronymicName?: string;
@@ -36,7 +30,6 @@ function isGenderAutoDetect(gender: FormData['gender']): boolean {
 
 const formData = reactive<FormData>({
   gender: GENDER_AUTO_DETECT,
-  autoDetectedGender: demoDeclensionInput.gender,
   familyName: '',
   givenName: '',
   patronymicName: '',
@@ -54,17 +47,22 @@ const genderDescriptionId = computed(() => {
 
 function fillFormData(formDataChange: FormData): void {
   formData.gender = formDataChange.gender;
-  formData.autoDetectedGender = formDataChange.autoDetectedGender;
   formData.familyName = formDataChange.familyName;
   formData.givenName = formDataChange.givenName;
   formData.patronymicName = formDataChange.patronymicName;
 }
 
-function isValidFormData(formData: Partial<FormData>): formData is FormData {
-  return Boolean(
-    (formData.gender === GENDER_AUTO_DETECT ||
-      Object.values(shevchenko.GrammaticalGender).includes(formData.gender)) &&
-    (formData.familyName || formData.givenName || formData.patronymicName),
+const textFields = ['familyName', 'givenName', 'patronymicName'] as const;
+
+function isValidFormData(data: Record<string, unknown>): data is FormData {
+  const isGenderValid =
+    data.gender === GENDER_AUTO_DETECT ||
+    Object.values<unknown>(shevchenko.GrammaticalGender).includes(data.gender);
+  const textFieldValues = textFields.map((field) => data[field]);
+  return (
+    isGenderValid &&
+    textFieldValues.every((value) => value === undefined || typeof value === 'string') &&
+    textFieldValues.some(Boolean)
   );
 }
 
@@ -91,13 +89,14 @@ async function inflectFormData(): Promise<boolean> {
     patronymicName = demoDeclensionInput.patronymicName;
   }
 
-  gender ??= await shevchenko.detectGender({ familyName, givenName, patronymicName });
   if (gender == null) {
-    showGenderDetectionError(true);
-    return false;
+    gender = await shevchenko.detectGender({ familyName, givenName, patronymicName });
+    if (gender == null) {
+      showGenderDetectionError(true);
+      return false;
+    }
+    detectedGender.value = gender;
   }
-
-  formData.autoDetectedGender = gender;
 
   const declensionInput: shevchenko.DeclensionInput = {
     gender,
@@ -108,8 +107,9 @@ async function inflectFormData(): Promise<boolean> {
 
   await inflect(declensionInput);
 
-  // Store the declension input in query params for autofill.
-  await router.replace({ query: { ...declensionInput } });
+  // Store the filled form fields in query params for autofill.
+  const query = isValidFormData(formData) ? pickBy(formData, Boolean) : {};
+  await router.replace({ query });
 
   return true;
 }
@@ -215,7 +215,7 @@ function getDeclensionResultString(declensionResult: shevchenko.DeclensionOutput
 onNuxtReady(async () => {
   // Autofill the form using the query params.
   const query = router.currentRoute.value.query;
-  if (isValidFormData(query) && !isDemoDeclensionInput(query)) {
+  if (isValidFormData(query)) {
     fillFormData(query);
     await inflectAndReveal(false);
   }
@@ -253,7 +253,7 @@ await inflect(demoDeclensionInput);
                 <label class="segmented-option" :for="`gender-${genderOption ?? 'auto'}`">
                   {{ $t(`grammaticalGender.${genderOption}`) }}
                   <span v-if="isGenderAutoDetect(genderOption)" class="demo-detected-gender">
-                    ({{ $t(`grammaticalGender.${formData.autoDetectedGender}`) }})
+                    ({{ $t(`grammaticalGender.${detectedGender}`) }})
                   </span>
                 </label>
               </div>

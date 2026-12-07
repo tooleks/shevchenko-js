@@ -50,6 +50,19 @@ describe('military declension demo', () => {
     expect(getResult(wrapper, 'dative')).toBe('командиру відділення сержанту');
   });
 
+  it('stores the filled form fields without the auto-detected gender in the query params', async () => {
+    const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
+
+    await wrapper.get('#military-rank').setValue('сержант');
+    await wrapper.get('#given-name').setValue('Лариса');
+    await submitForm(wrapper);
+
+    expect(useRouter().currentRoute.value.query).toEqual({
+      militaryRank: 'сержант',
+      givenName: 'Лариса',
+    });
+  });
+
   it('autofills the form from the query params restored after the prerendered page hydration', async () => {
     const nuxtApp = useNuxtApp();
     const query = new URLSearchParams({

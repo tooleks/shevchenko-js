@@ -57,6 +57,10 @@ function getLastScrollTarget(): unknown {
   return scrollIntoView.mock.contexts.at(-1);
 }
 
+function waitForIdle(): Promise<void> {
+  return new Promise((resolve) => requestIdleCallback(() => resolve()));
+}
+
 describe('declension form', () => {
   it('inflects the entered anthroponym with the auto-detected gender', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
@@ -67,6 +71,16 @@ describe('declension form', () => {
     expect(getResult(wrapper, 'genitive')).toBe('Косач-Квітки Лариси Петрівни');
     expect(getResult(wrapper, 'vocative')).toBe('Косач-Квітко Ларисо Петрівно');
     expect(wrapper.get('label[for="gender-auto"]').text()).toContain('Жіночий');
+  });
+
+  it('keeps the auto-detected gender label when the gender is selected', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await wrapper.get('#gender-feminine').setValue(true);
+    await fillForm(wrapper, { familyName: 'Шевченко' });
+    await submitForm(wrapper);
+
+    expect(wrapper.get('label[for="gender-auto"]').text()).toContain('Чоловічий');
   });
 
   it('inflects the entered anthroponym with the selected gender', async () => {
@@ -91,16 +105,58 @@ describe('declension form', () => {
     expect(getResult(wrapper, 'genitive')).toBe(DEMO_RESULTS.genitive);
   });
 
-  it('stores the declension input in the query params', async () => {
+  it('stores the filled form fields without the auto-detected gender in the query params', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
 
     await fillForm(wrapper, LARYSA_KOSACH);
     await submitForm(wrapper);
 
+    expect(useRouter().currentRoute.value.query).toEqual(LARYSA_KOSACH);
+  });
+
+  it('stores the selected gender in the query params', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await wrapper.get('#gender-feminine').setValue(true);
+    await fillForm(wrapper, { familyName: 'Шевченко' });
+    await submitForm(wrapper);
+
     expect(useRouter().currentRoute.value.query).toEqual({
       gender: 'feminine',
-      ...LARYSA_KOSACH,
+      familyName: 'Шевченко',
     });
+  });
+
+  it('clears the query params when the form is empty', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await fillForm(wrapper, LARYSA_KOSACH);
+    await submitForm(wrapper);
+    await fillForm(wrapper, {});
+    await submitForm(wrapper);
+
+    expect(useRouter().currentRoute.value.query).toEqual({});
+  });
+
+  it('autofills the form with the auto-detected gender when the query params have no gender', async () => {
+    const query = new URLSearchParams(LARYSA_KOSACH);
+    const wrapper = await mountSuspended(DeclensionDemoSection, { route: `/?${query}` });
+
+    await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect((wrapper.get('#gender-auto').element as HTMLInputElement).checked).toBe(true);
+    expect(wrapper.get('label[for="gender-auto"]').text()).toContain('Жіночий');
+    expect(getResult(wrapper, 'genitive')).toBe('Косач-Квітки Лариси Петрівни');
+  });
+
+  it('ignores the query params with a repeated form field', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection, {
+      route: '/?familyName=Косач-Квітка&familyName=Шевченко',
+    });
+
+    await waitForIdle();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect((wrapper.get('#family-name').element as HTMLInputElement).value).toBe('');
+    expect(getResult(wrapper, 'genitive')).toBe(DEMO_RESULTS.genitive);
   });
 
   it('autofills the form from the query params and scrolls to the results', async () => {
