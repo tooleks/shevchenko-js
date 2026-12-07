@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import * as shevchenko from 'shevchenko';
 import { pickBy } from 'lodash-es';
 
@@ -40,6 +40,9 @@ const formData = reactive<FormData>({
   givenName: '',
   patronymicName: '',
 });
+
+// The error refers to the submitted values, so any edit makes it stale.
+watch(formData, () => showGenderDetectionError(false), { flush: 'sync' });
 
 const genderDescriptionId = computed(() => {
   if (hasGenderDetectionError.value) {

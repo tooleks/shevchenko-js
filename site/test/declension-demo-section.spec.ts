@@ -225,6 +225,17 @@ describe('declension form', () => {
     expect(getResult(wrapper, 'genitive')).toBe('Шевченка');
   });
 
+  it('hides the gender detection error when the form changes', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await fillForm(wrapper, { familyName: 'Шевченко' });
+    await submitForm(wrapper);
+    await wrapper.get('#given-name').setValue('Тарас');
+
+    expect(wrapper.find('#gender-detection-error').exists()).toBe(false);
+    expect(wrapper.find('#gender-auto-detection-hint').exists()).toBe(true);
+  });
+
   it('applies the suggested patronymic name spelling', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
 

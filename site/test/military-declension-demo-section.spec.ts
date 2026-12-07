@@ -63,6 +63,42 @@ describe('military declension demo', () => {
     });
   });
 
+  it('shows an error when the gender cannot be detected', async () => {
+    const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
+
+    await wrapper.get('#military-rank').setValue('сержант');
+    await wrapper.get('#family-name').setValue('Шевченко');
+    await submitForm(wrapper);
+
+    expect(wrapper.find('#gender-detection-error').exists()).toBe(true);
+    expect(getResult(wrapper, 'dative')).toBe(
+      'помічнику гранатометника солдату Шевченку Тарасу Григоровичу',
+    );
+  });
+
+  it('hides the gender detection error when the form changes', async () => {
+    const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
+
+    await wrapper.get('#family-name').setValue('Шевченко');
+    await submitForm(wrapper);
+    await wrapper.get('#military-rank').setValue('сержант');
+
+    expect(wrapper.find('#gender-detection-error').exists()).toBe(false);
+    expect(wrapper.find('#gender-auto-detection-hint').exists()).toBe(true);
+  });
+
+  it('hides the gender detection error after a successful declension', async () => {
+    const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
+
+    await wrapper.get('#family-name').setValue('Шевченко');
+    await submitForm(wrapper);
+    await wrapper.get('#gender-masculine').setValue(true);
+    await submitForm(wrapper);
+
+    expect(wrapper.find('#gender-detection-error').exists()).toBe(false);
+    expect(getResult(wrapper, 'dative')).toBe('Шевченку');
+  });
+
   it('autofills the form from the query params restored after the prerendered page hydration', async () => {
     const nuxtApp = useNuxtApp();
     const query = new URLSearchParams({
