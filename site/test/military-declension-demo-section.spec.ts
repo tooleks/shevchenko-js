@@ -49,4 +49,28 @@ describe('military declension demo', () => {
 
     expect(getResult(wrapper, 'dative')).toBe('командиру відділення сержанту');
   });
+
+  it('autofills the form from the query params restored after the prerendered page hydration', async () => {
+    const nuxtApp = useNuxtApp();
+    const query = new URLSearchParams({
+      gender: 'masculine',
+      militaryAppointment: 'командир відділення',
+      militaryRank: 'сержант',
+    });
+    nuxtApp.isHydrating = true;
+    try {
+      const wrapper = await mountSuspended(MilitaryDeclensionDemoSection, { route: '/military/' });
+      await useRouter().replace(`/military/?${query}`);
+      expect((wrapper.get('#military-rank').element as HTMLInputElement).value).toBe('');
+
+      nuxtApp.isHydrating = false;
+      await nuxtApp.callHook('app:suspense:resolve');
+
+      await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+      expect(getResult(wrapper, 'dative')).toBe('командиру відділення сержанту');
+      expect((wrapper.get('#military-rank').element as HTMLInputElement).value).toBe('сержант');
+    } finally {
+      nuxtApp.isHydrating = false;
+    }
+  });
 });

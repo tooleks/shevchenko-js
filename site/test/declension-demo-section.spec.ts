@@ -114,6 +114,26 @@ describe('declension form', () => {
     expect(getLastScrollTarget()).toBe(wrapper.get('#declension-results').element);
   });
 
+  it('autofills the form from the query params restored after the prerendered page hydration', async () => {
+    const nuxtApp = useNuxtApp();
+    const query = new URLSearchParams({ gender: 'feminine', ...LARYSA_KOSACH });
+    nuxtApp.isHydrating = true;
+    try {
+      const wrapper = await mountSuspended(DeclensionDemoSection, { route: '/' });
+      await useRouter().replace(`/?${query}`);
+      expect((wrapper.get('#family-name').element as HTMLInputElement).value).toBe('');
+
+      nuxtApp.isHydrating = false;
+      await nuxtApp.callHook('app:suspense:resolve');
+
+      await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+      expect(getResult(wrapper, 'genitive')).toBe('Косач-Квітки Лариси Петрівни');
+      expect((wrapper.get('#family-name').element as HTMLInputElement).value).toBe('Косач-Квітка');
+    } finally {
+      nuxtApp.isHydrating = false;
+    }
+  });
+
   it('shows an error when the gender cannot be detected', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
 

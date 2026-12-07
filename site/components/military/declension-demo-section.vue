@@ -19,7 +19,6 @@ function isDemoDeclensionInput(
 }
 
 const router = useRouter();
-const route = useRoute();
 
 const GENDER_AUTO_DETECT = undefined;
 const genderOptions = [GENDER_AUTO_DETECT, ...Object.values(shevchenko.GrammaticalGender)];
@@ -240,10 +239,12 @@ function getDeclensionResultString(declensionResult: shevchenko.DeclensionOutput
   return resultParts.join(' ');
 }
 
-onMounted(async () => {
+// A prerendered page hydrates without the query params, so wait until Nuxt restores them.
+onNuxtReady(async () => {
   // Autofill the form using the query params.
-  if (isValidFormData(route.query) && !isDemoDeclensionInput(route.query)) {
-    fillFormData(route.query);
+  const query = router.currentRoute.value.query;
+  if (isValidFormData(query) && !isDemoDeclensionInput(query)) {
+    fillFormData(query);
     await inflectAndReveal(false);
   }
 });
