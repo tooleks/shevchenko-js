@@ -158,6 +158,23 @@ async function handleFormClear(): Promise<void> {
   firstFieldElement.value?.focus();
 }
 
+/**
+ * Splits a full name pasted into the empty family name field across the text fields.
+ */
+function handleFullNamePaste(event: ClipboardEvent): void {
+  const input = event.target as HTMLInputElement;
+  const isWholeValueReplaced =
+    input.selectionStart === 0 && input.selectionEnd === input.value.length;
+  const nameParts = event.clipboardData?.getData('text').trim().split(/\s+/) ?? [];
+  if (!isWholeValueReplaced || nameParts.length < 2 || nameParts.length > 3) {
+    return;
+  }
+
+  event.preventDefault();
+  const [familyName, givenName, patronymicName = ''] = nameParts;
+  fillFormData({ ...formData, familyName, givenName, patronymicName });
+}
+
 async function handlePatronymicNameCorrection(correctedPatronymicName: string): Promise<void> {
   fillFormData({ ...formData, patronymicName: correctedPatronymicName });
   await handleFormSubmit();
@@ -314,6 +331,7 @@ await inflect(demoDeclensionInput);
               :placeholder="
                 $t('declension.placeholder', { example: demoDeclensionInput.familyName })
               "
+              @paste="handleFullNamePaste"
             />
           </div>
 

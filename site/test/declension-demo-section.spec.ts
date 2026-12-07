@@ -205,6 +205,42 @@ describe('declension form', () => {
     expect(getResult(wrapper, 'genitive')).toBe(DEMO_RESULTS.genitive);
   });
 
+  it('splits the full name pasted into the family name field across the fields', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+    const familyNameInput = wrapper.get('#family-name');
+
+    await familyNameInput.trigger('paste', {
+      clipboardData: { getData: () => '  Косач  Лариса Петрівна ' },
+    });
+
+    expect((familyNameInput.element as HTMLInputElement).value).toBe('Косач');
+    expect((wrapper.get('#given-name').element as HTMLInputElement).value).toBe('Лариса');
+    expect((wrapper.get('#patronymic-name').element as HTMLInputElement).value).toBe('Петрівна');
+  });
+
+  it('keeps the default paste into the family name field for a single word', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await wrapper.get('#family-name').trigger('paste', {
+      clipboardData: { getData: () => 'Косач-Квітка' },
+    });
+
+    expect((wrapper.get('#given-name').element as HTMLInputElement).value).toBe('');
+  });
+
+  it('keeps the default paste into the family name field when it replaces only a part of the value', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+    const familyNameInput = wrapper.get('#family-name');
+
+    await familyNameInput.setValue('Косач');
+    (familyNameInput.element as HTMLInputElement).setSelectionRange(5, 5);
+    await familyNameInput.trigger('paste', {
+      clipboardData: { getData: () => 'Лариса Петрівна' },
+    });
+
+    expect((wrapper.get('#given-name').element as HTMLInputElement).value).toBe('');
+  });
+
   it('shows the clear button only when the form is filled', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
     const hasClearButton = () => wrapper.find('#clear-form-button').exists();
