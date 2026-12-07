@@ -315,9 +315,15 @@ await inflect(demoDeclensionInput);
           </fieldset>
 
           <div class="demo-field">
-            <label class="form-label" for="family-name">
-              {{ $t('anthroponym.familyName') }}
-            </label>
+            <div class="form-label">
+              <label for="family-name">{{ $t('anthroponym.familyName') }}</label>
+              <HintTooltip
+                tooltip-id="family-name-paste-hint"
+                :label="$t('declension.pasteFullNameHint.label')"
+              >
+                {{ $t('declension.pasteFullNameHint') }}
+              </HintTooltip>
+            </div>
 
             <input
               id="family-name"
@@ -331,6 +337,7 @@ await inflect(demoDeclensionInput);
               :placeholder="
                 $t('declension.placeholder', { example: demoDeclensionInput.familyName })
               "
+              aria-describedby="family-name-paste-hint"
               @paste="handleFullNamePaste"
             />
           </div>

@@ -32,6 +32,8 @@
   "declension.inflect": "Провідміняти",
   "declension.instruction": "Введіть прізвище, ім'я по батькові в називному відмінку.",
   "declension.instruction.military": "Введіть посаду, звання, прізвище, ім'я по батькові в називному відмінку.",
+  "declension.pasteFullNameHint": "Можна вставити ПІБ одним рядком: прізвище, ім'я по батькові потраплять у свої поля.",
+  "declension.pasteFullNameHint.label": "Підказка: вставлення ПІБ",
   "declension.placeholder": "напр. {example}",
   "declension.results": "Результат відмінювання",
   "documentation": "Документація",

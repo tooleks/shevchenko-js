@@ -32,6 +32,8 @@
   "declension.inflect": "Show all cases",
   "declension.instruction": "Enter the family name, given name, and patronymic in the nominative case.",
   "declension.instruction.military": "Enter the military appointment, rank, family name, given name, and patronymic in the nominative case.",
+  "declension.pasteFullNameHint": "You can paste a full name in one line: the family name, given name and patronymic will go into their own fields.",
+  "declension.pasteFullNameHint.label": "Hint: pasting a full name",
   "declension.placeholder": "e.g., {example}",
   "declension.results": "Declension results",
   "documentation": "Documentation",

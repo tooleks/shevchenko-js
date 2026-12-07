@@ -218,6 +218,18 @@ describe('declension form', () => {
     expect((wrapper.get('#patronymic-name').element as HTMLInputElement).value).toBe('Петрівна');
   });
 
+  it('describes the family name field with the full name paste hint', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    const hintId = wrapper.get('#family-name').attributes('aria-describedby');
+    const hint = wrapper.get(`#${hintId}`);
+    expect(hint.attributes('role')).toBe('tooltip');
+    expect(hint.text()).toBe("Можна вставити ПІБ одним рядком: прізвище, ім'я по батькові потраплять у свої поля.");
+    expect(
+      wrapper.get(`[aria-describedby="${hintId}"][type="button"]`).attributes('aria-label'),
+    ).toBe('Підказка: вставлення ПІБ');
+  });
+
   it('keeps the default paste into the family name field for a single word', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
 
