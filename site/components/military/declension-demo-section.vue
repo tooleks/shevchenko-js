@@ -32,14 +32,16 @@ function isGenderAutoDetect(gender: FormData['gender']): boolean {
   return gender === GENDER_AUTO_DETECT;
 }
 
-const formData = reactive<FormData>({
+const emptyFormData: FormData = {
   gender: GENDER_AUTO_DETECT,
   militaryAppointment: '',
   militaryRank: '',
   familyName: '',
   givenName: '',
   patronymicName: '',
-});
+};
+
+const formData = reactive<FormData>({ ...emptyFormData });
 
 // The error refers to the submitted values, so any edit makes it stale.
 watch(formData, () => showGenderDetectionError(false), { flush: 'sync' });
@@ -163,6 +165,19 @@ async function inflectAndReveal(shouldFocusResults: boolean): Promise<void> {
 
 async function handleFormSubmit(): Promise<void> {
   await inflectAndReveal(true);
+}
+
+const isFormFilled = computed(
+  () => !isGenderAutoDetect(formData.gender) || textFields.some((field) => formData[field]),
+);
+
+const firstFieldElement = ref<HTMLInputElement | null>(null);
+
+async function handleFormClear(): Promise<void> {
+  fillFormData(emptyFormData);
+  detectedGender.value = demoDeclensionInput.gender;
+  await inflectFormData();
+  firstFieldElement.value?.focus();
 }
 
 async function handlePatronymicNameCorrection(correctedPatronymicName: string): Promise<void> {
@@ -319,6 +334,7 @@ await inflect(demoDeclensionInput);
 
             <input
               id="military-appointment"
+              ref="firstFieldElement"
               v-model.trim="formData.militaryAppointment"
               type="text"
               lang="uk"
@@ -412,9 +428,21 @@ await inflect(demoDeclensionInput);
             />
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg demo-submit">
-            {{ $t('declension.inflect') }}
-          </button>
+          <div class="demo-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+              {{ $t('declension.inflect') }}
+            </button>
+
+            <button
+              v-if="isFormFilled"
+              id="clear-form-button"
+              type="button"
+              class="btn btn-link btn-link-muted btn-lg"
+              @click="handleFormClear"
+            >
+              {{ $t('declension.clear') }}
+            </button>
+          </div>
         </form>
 
         <div id="declension-results" ref="declensionResultsElement" class="demo-results">
@@ -508,15 +536,16 @@ await inflect(demoDeclensionInput);
   font-weight: 400;
 }
 
-.demo-submit {
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: auto;
 
   @media (max-width: 991.98px) {
-    width: 100%;
-  }
-
-  @media (min-width: 992px) {
-    align-self: flex-start;
+    .btn {
+      flex: 1 1 0;
+    }
   }
 }
 

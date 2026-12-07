@@ -57,7 +57,7 @@ const mailtoUrl = computed(() => {
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <button type="button" class="btn btn-link btn-link-muted" data-bs-dismiss="modal">
             {{ $t('action.close') }}
           </button>
 

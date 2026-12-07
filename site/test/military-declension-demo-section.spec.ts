@@ -63,6 +63,36 @@ describe('military declension demo', () => {
     });
   });
 
+  it('clears the form, the query params, and the results', async () => {
+    const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
+
+    await wrapper.get('#gender-masculine').setValue(true);
+    await wrapper.get('#military-appointment').setValue('командир відділення');
+    await wrapper.get('#military-rank').setValue('сержант');
+    await submitForm(wrapper);
+    await wrapper.get('#clear-form-button').trigger('click');
+
+    await vi.waitFor(() => expect(useRouter().currentRoute.value.query).toEqual({}));
+    expect((wrapper.get('#gender-auto').element as HTMLInputElement).checked).toBe(true);
+    expect((wrapper.get('#military-rank').element as HTMLInputElement).value).toBe('');
+    expect(getResult(wrapper, 'dative')).toBe(
+      'помічнику гранатометника солдату Шевченку Тарасу Григоровичу',
+    );
+  });
+
+  it('shows the clear button only when the form is filled', async () => {
+    const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
+    const hasClearButton = () => wrapper.find('#clear-form-button').exists();
+
+    expect(hasClearButton()).toBe(false);
+
+    await wrapper.get('#military-rank').setValue('сержант');
+    expect(hasClearButton()).toBe(true);
+
+    await wrapper.get('#military-rank').setValue('');
+    expect(hasClearButton()).toBe(false);
+  });
+
   it('shows an error when the gender cannot be detected', async () => {
     const wrapper = await mountSuspended(MilitaryDeclensionDemoSection);
 

@@ -129,6 +129,15 @@
     box-shadow: var(--site-shadow-sm);
   }
 
+  .btn-link-muted {
+    --bs-btn-font-weight: 500;
+    --bs-btn-color: var(--site-muted);
+    --bs-btn-hover-color: var(--site-ink);
+    --bs-btn-active-color: var(--site-ink);
+
+    text-decoration: none;
+  }
+
   .btn-primary,
   .btn-light,
   .btn-soft {

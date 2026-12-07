@@ -25,6 +25,7 @@
   "contactUs.message": "Have a question or suggestion? Email us at the address below.",
   "contactUs.messageSubject": "{appName} — Contact us",
   "contactUs.recipientEmail": "Email address",
+  "declension.clear": "Clear",
   "declension.confirmCorrection": "Yes, fix it!",
   "declension.correctionMessage": "Replace {incorrectSpelling} with {correctSpelling} to match the 2019 spelling rules?",
   "declension.disclaimer": "Results are generated automatically and may contain errors, so check them before you use them.",

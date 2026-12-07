@@ -25,6 +25,7 @@
   "contactUs.message": "Напишіть нам на адресу нижче, якщо маєте питання чи пропозиції.",
   "contactUs.messageSubject": "{appName} — Зворотний зв'язок",
   "contactUs.recipientEmail": "Адреса електронної пошти",
+  "declension.clear": "Очистити",
   "declension.confirmCorrection": "Так, виправити!",
   "declension.correctionMessage": "Виправити {incorrectSpelling} на {correctSpelling} відповідно до правопису 2019 року?",
   "declension.disclaimer": "Результат сформовано автоматично, тому він може містити неточності. Перевірте його перед використанням.",

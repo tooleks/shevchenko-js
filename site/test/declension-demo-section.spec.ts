@@ -190,6 +190,48 @@ describe('declension form', () => {
     }
   });
 
+  it('clears the form, the query params, and the results', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await wrapper.get('#gender-feminine').setValue(true);
+    await fillForm(wrapper, LARYSA_KOSACH);
+    await submitForm(wrapper);
+    await wrapper.get('#clear-form-button').trigger('click');
+
+    await vi.waitFor(() => expect(useRouter().currentRoute.value.query).toEqual({}));
+    expect((wrapper.get('#gender-auto').element as HTMLInputElement).checked).toBe(true);
+    expect((wrapper.get('#family-name').element as HTMLInputElement).value).toBe('');
+    expect(wrapper.get('label[for="gender-auto"]').text()).toContain('Чоловічий');
+    expect(getResult(wrapper, 'genitive')).toBe(DEMO_RESULTS.genitive);
+  });
+
+  it('shows the clear button only when the form is filled', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+    const hasClearButton = () => wrapper.find('#clear-form-button').exists();
+
+    expect(hasClearButton()).toBe(false);
+
+    await wrapper.get('#gender-feminine').setValue(true);
+    expect(hasClearButton()).toBe(true);
+
+    await wrapper.get('#gender-auto').setValue(true);
+    await wrapper.get('#given-name').setValue('Лариса');
+    expect(hasClearButton()).toBe(true);
+
+    await wrapper.get('#given-name').setValue('');
+    expect(hasClearButton()).toBe(false);
+  });
+
+  it('hides the gender detection error when the form is cleared', async () => {
+    const wrapper = await mountSuspended(DeclensionDemoSection);
+
+    await fillForm(wrapper, { familyName: 'Шевченко' });
+    await submitForm(wrapper);
+    await wrapper.get('#clear-form-button').trigger('click');
+
+    expect(wrapper.find('#gender-detection-error').exists()).toBe(false);
+  });
+
   it('shows an error when the gender cannot be detected', async () => {
     const wrapper = await mountSuspended(DeclensionDemoSection);
 
