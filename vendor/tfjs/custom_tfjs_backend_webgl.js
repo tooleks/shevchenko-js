@@ -1,1 +1,1 @@
-// The self-contained UMD bundle uses CPU, as before. CJS/ESM keep WebGL registration.
+// The self-contained UMD bundle uses CPU. CJS/ESM keep WebGL registration.

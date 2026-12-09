@@ -34,6 +34,20 @@ const customTfjsBackends = () =>
     ],
   });
 
+const withoutNodeBuiltins = () =>
+  alias({
+    entries: [
+      {
+        find: /^util$/,
+        replacement: path.resolve(__dirname, './vendor/tfjs/node_util_shim.js'),
+      },
+      {
+        find: /^(crypto|node-fetch)$/,
+        replacement: path.resolve(__dirname, './vendor/tfjs/node_empty_module.js'),
+      },
+    ],
+  });
+
 export default [
   {
     input: './src/index.ts',
@@ -47,10 +61,11 @@ export default [
     },
     plugins: [
       customTfjsBackends(),
+      withoutNodeBuiltins(),
       json(),
       typescript({ tsconfig: './tsconfig.module.json', target: 'ES2015' }),
       resolve(),
-      commonjs(),
+      commonjs({ transformMixedEsModules: true, ignoreTryCatch: false }),
       terser(),
     ],
   },
