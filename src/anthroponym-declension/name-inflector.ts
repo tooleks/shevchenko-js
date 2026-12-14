@@ -11,7 +11,15 @@ export abstract class NameInflector {
   ): Promise<string> {
     const inflectedNameParts: string[] = [];
 
-    const nameParts = name.split(/(?<!\d)-/);
+    const nameParts: string[] = [];
+    for (const part of name.split('-')) {
+      const lastIndex = nameParts.length - 1;
+      if (lastIndex >= 0 && /\d$/.test(nameParts[lastIndex])) {
+        nameParts[lastIndex] += `-${part}`;
+      } else {
+        nameParts.push(part);
+      }
+    }
     for (let index = 0; index < nameParts.length; index += 1) {
       const inflectedNamePart = await this.inflectNamePart(
         nameParts[index],
