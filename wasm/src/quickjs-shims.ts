@@ -1,10 +1,5 @@
 const globals = globalThis as unknown as Record<string, unknown>;
 
-// tfjs-core looks for window, global, process or self as its global namespace and throws without one.
-if (typeof globals.self === 'undefined') {
-  globals.self = globalThis;
-}
-
 // The model bundle loader decodes the model weights with atob() when Buffer is missing.
 if (typeof globals.atob === 'undefined') {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';

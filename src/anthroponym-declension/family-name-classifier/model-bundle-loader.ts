@@ -1,7 +1,23 @@
-import * as tf from '@tensorflow/tfjs-core';
 import modelBundle from './artifacts/model.bundle.json';
 
-type ModelMetadata = Omit<tf.io.ModelJSON, 'modelTopology' | 'weightsManifest'>;
+type ModelMetadata = {
+  format?: string;
+  generatedBy?: string;
+  convertedBy?: string | null;
+  signature?: object;
+  userDefinedMetadata?: Record<string, object>;
+  modelInitializer?: object;
+  initializerSignature?: object;
+  trainingConfig?: { optimizer_config: object; loss: string | string[] | Record<string, string> };
+};
+
+export type ModelArtifacts = ModelMetadata & {
+  modelTopology: {
+    config: { layers: { class_name: string; config: Record<string, unknown> }[] };
+  };
+  weightSpecs: { name: string; shape: number[]; dtype: 'float32' }[];
+  weightData: ArrayBuffer;
+};
 
 // Use Buffer on Node.js instead of Blob/atob/btoa
 const useNodeBuffer =
@@ -28,23 +44,22 @@ export function base64StringToArrayBuffer(str: string): ArrayBuffer {
 /**
  * @see {@link https://github.com/tensorflow/tfjs/blob/57e0f212f7fc3643ec1f70130725c7d3c716ef7a/tfjs-core/src/io/local_storage.ts}
  */
-// eslint-disable-next-line import/namespace
-export class ModelBundleLoader implements tf.io.IOHandler {
+export class ModelBundleLoader {
   /**
    * Saves the model artifacts from the artifacts directory in JSON format.
    */
-  async load(): Promise<tf.io.ModelArtifacts> {
+  async load(): Promise<ModelArtifacts> {
     if (modelBundle.modelInfo.modelTopologyType !== 'JSON') {
       throw new Error(
         `${this.constructor.name} does not support loading non-JSON model topology yet.`,
       );
     }
 
-    const out: tf.io.ModelArtifacts = {};
-
-    out.modelTopology = modelBundle.modelTopology;
-    out.weightSpecs = modelBundle.weightSpecs as tf.io.WeightsManifestEntry[];
-    out.weightData = base64StringToArrayBuffer(modelBundle.weightData);
+    const out: ModelArtifacts = {
+      modelTopology: modelBundle.modelTopology,
+      weightSpecs: modelBundle.weightSpecs as ModelArtifacts['weightSpecs'],
+      weightData: base64StringToArrayBuffer(modelBundle.weightData),
+    };
 
     if (modelBundle.modelMetadata != null) {
       const metadata = modelBundle.modelMetadata as ModelMetadata;
