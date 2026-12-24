@@ -12,6 +12,7 @@
     "build:wasm": "npm run build && ./wasm/build.sh",
     "lint": "eslint --fix ./src ./wasm",
     "test": "vitest run",
+    "test:model": "vitest run --mode model src/anthroponym-declension/family-name-classifier",
     "test:wasm": "vitest run --config wasm/vitest.config.mts",
     "predocs": "rm -rf ./docs",
     "docs": "typedoc && cp -a ./site/.output/public/. ./docs",
@@ -50,20 +51,16 @@
     "url": "https://github.com/tooleks/shevchenko-js/issues"
   },
   "homepage": "https://shevchenko-js.tooleks.com",
-  "dependencies": {
-    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
-    "@tensorflow/tfjs-backend-webgl": "^4.22.0",
-    "@tensorflow/tfjs-core": "^4.22.0",
-    "@tensorflow/tfjs-layers": "^4.22.0"
-  },
   "devDependencies": {
     "@janniks/typedoc-theme-stacks": "^1.2.3",
-    "@rollup/plugin-alias": "^5.1.1",
     "@rollup/plugin-commonjs": "^28.0.1",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^15.3.0",
     "@rollup/plugin-terser": "^1.0.2",
     "@rollup/plugin-typescript": "^12.1.1",
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "@tensorflow/tfjs-layers": "^4.22.0",
     "@tensorflow/tfjs-node": "^4.22.0",
     "@types/lodash": "^4.14.191",
     "@typescript-eslint/eslint-plugin": "^5.48.2",

@@ -6,9 +6,6 @@
 # Source
 /src
 
-# Vendor
-/vendor
-
 # Docker
 /docker
 

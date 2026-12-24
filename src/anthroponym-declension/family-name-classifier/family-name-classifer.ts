@@ -1,26 +1,20 @@
-import * as tf from '@tensorflow/tfjs-core';
-import { LayersModel, loadLayersModel } from '@tensorflow/tfjs-layers';
-import '@tensorflow/tfjs-backend-cpu';
-import '@tensorflow/tfjs-backend-webgl';
 import incorrectPredictionsCache from './cache/incorrect-predictions.json';
 import { FamilyNameClass } from './family-name-class';
 import { FamilyNameClassTransformer } from './family-name-class-transformer';
+import { FamilyNameModel } from './family-name-model';
+import { ModelBundleLoader } from './model-bundle-loader';
 import { MODEL_INPUT_SIZE } from './model-config';
 import { WordTransformer } from './word-transformer';
-
-// Disable Node.js environment warning message in production code.
-// See https://github.com/tensorflow/tfjs/issues/5349
-tf.env().set('IS_NODE', false);
 
 type IncorrectPredictionWord = keyof typeof incorrectPredictionsCache;
 
 export class FamilyNameClassifier {
-  private readonly modelLoader: tf.io.IOHandler;
-  private modelPromise: Promise<LayersModel> | null;
+  private readonly modelLoader: ModelBundleLoader;
+  private modelPromise: Promise<FamilyNameModel> | null;
   private readonly wordTransformer: WordTransformer;
   private readonly familyNameClassTransformer: FamilyNameClassTransformer;
 
-  constructor(modelLoader: tf.io.IOHandler) {
+  constructor(modelLoader: ModelBundleLoader) {
     this.modelLoader = modelLoader;
     this.modelPromise = null;
     this.wordTransformer = new WordTransformer(MODEL_INPUT_SIZE);
@@ -31,22 +25,15 @@ export class FamilyNameClassifier {
    * Classifies the word class of a given family name.
    */
   async classify(familyName: string): Promise<FamilyNameClass> {
-    let familyNameClass = this.getCached(familyName);
+    const familyNameClass = this.getCached(familyName);
     if (familyNameClass != null) {
       return familyNameClass;
     }
 
     const model = await this.loadModel();
     const input = this.wordTransformer.encode(familyName);
-    const outputTensor = tf.tidy(() => model.predict(tf.tensor2d([input])) as tf.Tensor);
-    try {
-      const output = await outputTensor.data();
-      familyNameClass = this.familyNameClassTransformer.decode(output);
-    } finally {
-      outputTensor.dispose();
-    }
 
-    return familyNameClass;
+    return this.familyNameClassTransformer.decode(model.predict(input));
   }
 
   /**
@@ -67,9 +54,11 @@ export class FamilyNameClassifier {
   /**
    * Loads the model from the storage. If called multiple times, resolves the same model instance.
    */
-  private async loadModel(): Promise<LayersModel> {
+  private async loadModel(): Promise<FamilyNameModel> {
     if (this.modelPromise == null) {
-      this.modelPromise = loadLayersModel(this.modelLoader);
+      this.modelPromise = this.modelLoader
+        .load()
+        .then((artifacts) => new FamilyNameModel(artifacts));
     }
     return this.modelPromise;
   }

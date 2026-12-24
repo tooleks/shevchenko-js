@@ -7,4 +7,9 @@
   "include": [
     "./src"
   ],
+  "exclude": [
+    "./src/**/*.test.ts",
+    "./src/**/scripts",
+    "./src/**/model-bundle-saver.ts"
+  ],
 }
