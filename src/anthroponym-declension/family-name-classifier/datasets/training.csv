@@ -5147,7 +5147,7 @@ Family Name,Word Class,Alternative Word Class
 хворостний,adjective,
 хомецький,adjective,
 хомутянський,adjective,
-хоружій,noun,
+хоружій,adjective,noun
 царинський,adjective,
 цимбалистий,adjective,
 ціховський,adjective,
@@ -6272,7 +6272,7 @@ Family Name,Word Class,Alternative Word Class
 левецький,adjective,
 лежанський,adjective,
 летінський,adjective,
-летучій,adjective,
+летучій,adjective,noun
 лехновський,adjective,
 лінінський,adjective,
 літковський,adjective,
@@ -6679,7 +6679,7 @@ Family Name,Word Class,Alternative Word Class
 кульчевський,adjective,
 купніцький,adjective,
 курніцький,adjective,
-курячій,noun,
+курячій,adjective,
 кутвіцький,adjective,
 кутянський,adjective,
 кухній,noun,
