@@ -7307,7 +7307,7 @@ Family Name,Word Class,Alternative Word Class
 подлевський,adjective,
 подлецький,adjective,
 подокопний,adjective,
-позній,adjective,noun
+позній,noun,adjective
 покровецький,adjective,
 полуцький,adjective,
 попівський,adjective,
@@ -19033,7 +19033,7 @@ Family Name,Word Class,Alternative Word Class
 салата,noun,
 владика,noun,
 лелека,noun,
-дуброва,adjective,noun
+дуброва,noun,adjective
 костриця,noun,
 якубова,adjective,
 гуляєва,adjective,
@@ -41266,3 +41266,12 @@ Family Name,Word Class,Alternative Word Class
 яцимирський,adjective,
 яцьковий,adjective,
 короткошия,adjective,
+беззубка,noun,
+чиста,adjective,
+сеїна,adjective,
+мрихина,adjective,
+польска,adjective,
+задворня,adjective,
+зимня,adjective,
+пізня,adjective,
+поздня,adjective,
