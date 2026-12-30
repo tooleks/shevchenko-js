@@ -20,6 +20,14 @@ The network is trained with [TensorFlow.js](https://www.tensorflow.org/js). The 
 
 Run the following commands from the repository root.
 
+Measure the accuracy on unseen family names. The script splits the dataset into five parts, trains the model on four of them and checks it on the fifth, once for each part. It does not change any files:
+
+```
+npx ts-node --transpile-only src/anthroponym-declension/family-name-classifier/scripts/cross-validate-model.ts
+```
+
+Add a list of epochs, for example `65,80,100`, to see the accuracy after each of them. Run the script before and after a change in the model or its training. The number of errors differs by up to about 40 between runs of the same model, so a smaller difference means nothing.
+
 Train the model on the whole dataset and save it to [artifacts](artifacts), both for TensorFlow.js (`model.json`, `weights.bin`) and for the library (`model.bundle.json`):
 
 ```
