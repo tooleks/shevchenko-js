@@ -2,7 +2,7 @@
 
 `shevchenko.wasm` is shevchenko.js built as a WebAssembly module. Use it to decline Ukrainian personal names in other languages, such as Python, Go, Rust or PHP, without Node.js. The module contains the [QuickJS-NG](https://github.com/quickjs-ng/quickjs) engine and the library compiled to QuickJS bytecode. It gives the same results as the npm package of the same version.
 
-The module runs an interpreter inside WebAssembly, so it is about 20 times slower than the npm package in Node.js (see [Performance](#performance)). In JavaScript, use the npm package.
+The module runs an interpreter inside WebAssembly, so it is about 40 times slower than the npm package in Node.js (see [Performance](#performance)). In JavaScript, use the npm package.
 
 ## Download
 
@@ -230,19 +230,19 @@ An instance handles one call at a time. Do not call it from more than one thread
 
 ### Memory
 
-An instance uses about 5 MB of memory. This does not grow with the number of calls. Loaded extensions use more memory, and so do some failed extensions (see [Extension errors](#extension-errors)). The module does not set a memory limit. To set one, use the limits of your host, for example `StoreLimits` in wasmtime. Handle a trap from the limit like any other trap.
+An instance uses about 3 MB of memory. This does not grow with the number of calls. Loaded extensions use more memory, and so do some failed extensions (see [Extension errors](#extension-errors)). The module does not set a memory limit. To set one, use the limits of your host, for example `StoreLimits` in wasmtime. Handle a trap from the limit like any other trap.
 
 ### Performance
 
-The time of one call, measured with version 3.5.1 on one machine, one call at a time:
+The time of one call, measured on one machine, one call at a time:
 
 | | npm package in Node.js | `shevchenko.wasm` in Node.js | `shevchenko.wasm` in Python |
 | --- | --- | --- | --- |
-| Full name | 0.4 ms | 6 ms | 8 ms |
-| Given name only | 0.03 ms | 0.5 ms | 0.7 ms |
-| Start, until the first result | 100 ms | 45 ms | 370 ms |
+| Full name | 0.25 ms | 10 ms | 11 ms |
+| Given name only | 0.02 ms | 0.3 ms | 0.5 ms |
+| Start, until the first result | 40 ms | 70 ms | 300 ms |
 
-Most of the time is for family names. A small neural network decides how to decline each family name. In Python, the start time includes the compilation of the module. This happens once per process.
+Most of the time is for family names. A small neural network decides how to decline feminine family names ending in `-а`, `-я` and masculine family names ending in `-ой`, `-ий`, `-ій`, `-их`. Other full names take less time. In Python, the start time includes the compilation of the module. This happens once per process.
 
 ## Versioning
 

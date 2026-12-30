@@ -2,23 +2,29 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parse as createCsvParser } from 'csv';
 import { ALPHABET_SIZE, WordClass } from '../../../language';
-import { SplitData, splitData } from '../data-utils';
 import { FamilyNameClass } from '../family-name-class';
 import { FamilyNameClassTransformer } from '../family-name-class-transformer';
-import { ModelBundleSaver } from '../model-bundle-saver';
 import { MODEL_INPUT_SIZE } from '../model-config';
 import { WordTransformer } from '../word-transformer';
+import { saveModelBundle } from './model-bundle-saver';
 import * as tf from './tfjs-node-compat';
 
 const TRAINING_DATASET_FILEPATH = path.join(__dirname, '../datasets/training.csv');
 const MODEL_ARTIFACTS_SOURCE = 'file://' + path.join(__dirname, '../artifacts');
 
-export type DataItem = FamilyNameClass & {
+const EPOCHS = 80;
+const BATCH_SIZE = 500;
+
+type DataItem = FamilyNameClass & {
   familyName: string;
-  wordEnding: string;
 };
 
-async function loadData(): Promise<SplitData<DataItem>> {
+type Dataset = {
+  xs: tf.Tensor2D;
+  ys: tf.Tensor2D;
+};
+
+async function loadDataset(): Promise<Dataset> {
   const data: DataItem[] = [];
   const dataParser = createCsvParser({ columns: true });
   fs.createReadStream(TRAINING_DATASET_FILEPATH).pipe(dataParser);
@@ -27,30 +33,33 @@ async function loadData(): Promise<SplitData<DataItem>> {
     data.push({
       familyName: dataRow['Family Name'],
       wordClass: dataRow['Word Class'] as WordClass,
-      wordEnding: dataRow['Family Name'].slice(-2),
     });
   }
 
-  return splitData(data, ['wordClass', 'wordEnding'], 0.8);
-}
-
-const wordTransformer = new WordTransformer(MODEL_INPUT_SIZE);
-const familyNameClassTransformer = new FamilyNameClassTransformer();
-function transformDataEntry(dataItem: DataItem) {
+  const wordTransformer = new WordTransformer(MODEL_INPUT_SIZE);
+  const familyNameClassTransformer = new FamilyNameClassTransformer();
   return {
-    xs: wordTransformer.encode(dataItem.familyName),
-    ys: familyNameClassTransformer.encode({ wordClass: dataItem.wordClass }),
+    xs: tf.tensor2d(data.map((item) => Array.from(wordTransformer.encode(item.familyName)))),
+    ys: tf.tensor2d(data.map((item) => Array.from(familyNameClassTransformer.encode(item)))),
   };
 }
 
-async function trainModel({
-  trainingData,
-  validationData,
-}: SplitData<DataItem>): Promise<tf.LayersModel> {
+/**
+ * Trains the model on the whole dataset for a fixed number of epochs, so no family names are held
+ * out for validation.
+ */
+async function trainModel({ xs, ys }: Dataset): Promise<tf.LayersModel> {
   const model = tf.sequential({
     layers: [
-      tf.layers.embedding({ inputDim: ALPHABET_SIZE + 1, outputDim: 16 }),
-      tf.layers.simpleRNN({ units: 16, activation: 'relu' }),
+      tf.layers.embedding({
+        inputDim: ALPHABET_SIZE + 1,
+        outputDim: 16,
+        inputLength: MODEL_INPUT_SIZE,
+      }),
+      tf.layers.conv1d({ filters: 32, kernelSize: 3, padding: 'same', activation: 'relu' }),
+      tf.layers.conv1d({ filters: 32, kernelSize: 3, padding: 'same', activation: 'relu' }),
+      tf.layers.flatten(),
+      tf.layers.dropout({ rate: 0.2 }),
       tf.layers.dense({ units: 1, activation: 'sigmoid' }),
     ],
   });
@@ -63,33 +72,16 @@ async function trainModel({
 
   model.summary();
 
-  const trainingDataset = tf.data
-    .array(trainingData.map(transformDataEntry))
-    .shuffle(5_000)
-    .batch(500);
-
-  const validationDataset = tf.data
-    .array(validationData.map(transformDataEntry))
-    .shuffle(5_000)
-    .batch(500);
-
-  await model.fitDataset(trainingDataset, {
-    epochs: 100,
-    validationData: validationDataset,
-    callbacks: tf.callbacks.earlyStopping({ patience: 3 }),
-  });
+  await model.fit(xs, ys, { epochs: EPOCHS, batchSize: BATCH_SIZE, shuffle: true });
 
   return model;
 }
 
-async function saveModel(model: tf.LayersModel): Promise<void> {
-  await Promise.all([model.save(MODEL_ARTIFACTS_SOURCE), model.save(new ModelBundleSaver())]);
-}
-
 async function main(): Promise<void> {
-  const splitData = await loadData();
-  const model = await trainModel(splitData);
-  await saveModel(model);
+  const dataset = await loadDataset();
+  const model = await trainModel(dataset);
+  await model.save(MODEL_ARTIFACTS_SOURCE);
+  await saveModelBundle(model);
 }
 
 void main();

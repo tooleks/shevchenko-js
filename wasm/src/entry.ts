@@ -1,5 +1,3 @@
-import './quickjs-shims';
-import './quickjs-platform';
 import * as library from '../../src';
 import {
   detectGender,
