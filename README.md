@@ -17,6 +17,7 @@ JavaScript library for the declension of Ukrainian personal names.
 
 * [HTTP API](https://hub.docker.com/r/tooleks/shevchenko) — a Docker image that runs the library as a web service
 * [WebAssembly](https://github.com/tooleks/shevchenko-js/tree/main/wasm) — a module for Python, Go, Rust and other languages
+* [.NET](https://github.com/Alrighter/vidminok) — a community port to C#
 
 ## Extensions
 
