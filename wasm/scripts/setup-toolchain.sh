@@ -73,7 +73,6 @@ if [ ! -d "$LIBC_LICENSES_DIR" ]; then
   mkdir -p "$LIBC_LICENSES_DIR.part"
   download "$libc_source/LICENSE" "$LIBC_LICENSES_DIR.part/LICENSE" "$WASI_LIBC_LICENSE_SHA256"
   download "$libc_source/LICENSE-MIT" "$LIBC_LICENSES_DIR.part/LICENSE-MIT" "$WASI_LIBC_LICENSE_MIT_SHA256"
-  download "$libc_source/LICENSE-APACHE" "$LIBC_LICENSES_DIR.part/LICENSE-APACHE" "$WASI_LIBC_LICENSE_APACHE_SHA256"
   download "$libc_source/libc-top-half/musl/COPYRIGHT" \
     "$LIBC_LICENSES_DIR.part/musl-COPYRIGHT" "$WASI_LIBC_MUSL_COPYRIGHT_SHA256"
   download "$libc_source/libc-bottom-half/cloudlibc/LICENSE" \

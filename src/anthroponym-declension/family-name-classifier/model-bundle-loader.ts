@@ -1,12 +1,9 @@
-import * as tf from '@tensorflow/tfjs-core';
 import modelBundle from './artifacts/model.bundle.json';
+import { FamilyNameModel, Tensor } from './family-name-model';
+import { EncodedTensor, ModelBundle } from './model-bundle';
 
-type ModelMetadata = Omit<tf.io.ModelJSON, 'modelTopology' | 'weightsManifest'>;
-
-// Use Buffer on Node.js instead of Blob/atob/btoa
-const useNodeBuffer =
-  typeof Buffer !== 'undefined' &&
-  (typeof Blob === 'undefined' || typeof atob === 'undefined' || typeof btoa === 'undefined');
+// Use Buffer on Node.js instead of atob
+const useNodeBuffer = typeof Buffer !== 'undefined' && typeof atob === 'undefined';
 
 /**
  * Decodes a base64 string as an ArrayBuffer.
@@ -14,60 +11,40 @@ const useNodeBuffer =
 export function base64StringToArrayBuffer(str: string): ArrayBuffer {
   if (useNodeBuffer) {
     const buf = Buffer.from(str, 'base64');
-    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
   }
 
   const s = atob(str);
   const buffer = new Uint8Array(s.length);
   for (let i = 0; i < s.length; ++i) {
-    buffer.set([s.charCodeAt(i)], i);
+    buffer[i] = s.charCodeAt(i);
   }
   return buffer.buffer;
 }
 
-/**
- * @see {@link https://github.com/tensorflow/tfjs/blob/57e0f212f7fc3643ec1f70130725c7d3c716ef7a/tfjs-core/src/io/local_storage.ts}
- */
-// eslint-disable-next-line import/namespace
-export class ModelBundleLoader implements tf.io.IOHandler {
+export function decodeTensor({ shape, scale, data }: EncodedTensor): Tensor {
+  const view = new DataView(base64StringToArrayBuffer(data));
+  const values = new Float32Array(view.byteLength / Int16Array.BYTES_PER_ELEMENT);
+  for (let index = 0; index < values.length; index += 1) {
+    values[index] = view.getInt16(index * Int16Array.BYTES_PER_ELEMENT, true) * scale;
+  }
+  return { shape, values };
+}
+
+export class ModelBundleLoader {
   /**
-   * Saves the model artifacts from the artifacts directory in JSON format.
+   * Creates the model from the bundle in the artifacts directory.
    */
-  async load(): Promise<tf.io.ModelArtifacts> {
-    if (modelBundle.modelInfo.modelTopologyType !== 'JSON') {
-      throw new Error(
-        `${this.constructor.name} does not support loading non-JSON model topology yet.`,
-      );
-    }
-
-    const out: tf.io.ModelArtifacts = {};
-
-    out.modelTopology = modelBundle.modelTopology;
-    out.weightSpecs = modelBundle.weightSpecs as tf.io.WeightsManifestEntry[];
-    out.weightData = base64StringToArrayBuffer(modelBundle.weightData);
-
-    if (modelBundle.modelMetadata != null) {
-      const metadata = modelBundle.modelMetadata as ModelMetadata;
-      out.format = metadata.format;
-      out.generatedBy = metadata.generatedBy;
-      out.convertedBy = metadata.convertedBy;
-      if (metadata.signature != null) {
-        out.signature = metadata.signature;
-      }
-      if (metadata.userDefinedMetadata != null) {
-        out.userDefinedMetadata = metadata.userDefinedMetadata;
-      }
-      if (metadata.modelInitializer != null) {
-        out.modelInitializer = metadata.modelInitializer;
-      }
-      if (metadata.initializerSignature != null) {
-        out.initializerSignature = metadata.initializerSignature;
-      }
-      if (metadata.trainingConfig != null) {
-        out.trainingConfig = metadata.trainingConfig;
-      }
-    }
-
-    return out;
+  load(): FamilyNameModel {
+    const bundle: ModelBundle = modelBundle;
+    return new FamilyNameModel({
+      embedding: decodeTensor(bundle.embedding),
+      firstConvolutionKernel: decodeTensor(bundle.firstConvolutionKernel),
+      firstConvolutionBias: decodeTensor(bundle.firstConvolutionBias),
+      secondConvolutionKernel: decodeTensor(bundle.secondConvolutionKernel),
+      secondConvolutionBias: decodeTensor(bundle.secondConvolutionBias),
+      outputKernel: decodeTensor(bundle.outputKernel),
+      outputBias: decodeTensor(bundle.outputBias),
+    });
   }
 }

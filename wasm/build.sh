@@ -50,7 +50,7 @@ mkdir -p "$OBJ_DIR"
   -o "$OUT_DIR/shevchenko.wasm"
 
 node wasm/scripts/third-party-licenses.mjs \
-  "$BUNDLE" "$OUT_DIR/js-licenses.txt" "$QJS_DIR" "$LIBC_LICENSES_DIR" "$OUT_DIR/THIRD_PARTY_LICENSES.txt"
+  "$QJS_DIR" "$LIBC_LICENSES_DIR" "$OUT_DIR/THIRD_PARTY_LICENSES.txt"
 
 (
   cd "$OUT_DIR"

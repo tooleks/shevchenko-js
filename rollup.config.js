@@ -1,11 +1,7 @@
 import * as path from 'node:path';
-import alias from '@rollup/plugin-alias';
-import commonjs from '@rollup/plugin-commonjs';
 import json from '@rollup/plugin-json';
-import resolve from '@rollup/plugin-node-resolve';
 import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
-import license from 'rollup-plugin-license';
 import pkg from './package.json';
 
 const banner = `
@@ -20,34 +16,6 @@ const banner = `
  */
 `;
 
-const customTfjsBackends = () =>
-  alias({
-    entries: [
-      {
-        find: /@tensorflow\/tfjs-backend-cpu$/,
-        replacement: path.resolve(__dirname, './vendor/tfjs/custom_tfjs_backend_cpu.js'),
-      },
-      {
-        find: /@tensorflow\/tfjs-backend-webgl$/,
-        replacement: path.resolve(__dirname, './vendor/tfjs/custom_tfjs_backend_webgl.js'),
-      },
-    ],
-  });
-
-const withoutNodeBuiltins = () =>
-  alias({
-    entries: [
-      {
-        find: /^util$/,
-        replacement: path.resolve(__dirname, './vendor/tfjs/node_util_shim.js'),
-      },
-      {
-        find: /^(crypto|node-fetch)$/,
-        replacement: path.resolve(__dirname, './vendor/tfjs/node_empty_module.js'),
-      },
-    ],
-  });
-
 export default [
   {
     input: './src/index.ts',
@@ -60,12 +28,8 @@ export default [
       sourcemap: false,
     },
     plugins: [
-      customTfjsBackends(),
-      withoutNodeBuiltins(),
       json(),
       typescript({ tsconfig: './tsconfig.module.json', target: 'ES2015' }),
-      resolve(),
-      commonjs({ transformMixedEsModules: true, ignoreTryCatch: false }),
       terser(),
     ],
   },
@@ -80,7 +44,6 @@ export default [
       preserveModules: true,
     },
     plugins: [json(), typescript({ tsconfig: './tsconfig.module.json' })],
-    external: Object.getOwnPropertyNames(pkg.dependencies),
   },
   {
     input: './src/index.ts',
@@ -100,7 +63,6 @@ export default [
         declarationDir: path.dirname(pkg.module),
       }),
     ],
-    external: Object.getOwnPropertyNames(pkg.dependencies),
   },
   {
     input: './wasm/src/entry.ts',
@@ -110,13 +72,6 @@ export default [
       banner: banner.trim(),
       sourcemap: false,
     },
-    plugins: [
-      customTfjsBackends(),
-      json(),
-      typescript({ tsconfig: './wasm/tsconfig.json' }),
-      resolve(),
-      commonjs(),
-      license({ thirdParty: { output: path.resolve(__dirname, './dist/wasm/js-licenses.txt') } }),
-    ],
+    plugins: [json(), typescript({ tsconfig: './wasm/tsconfig.json' })],
   },
 ];
