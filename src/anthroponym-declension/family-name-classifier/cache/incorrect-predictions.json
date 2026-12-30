@@ -37,7 +37,6 @@
   "одажий": "noun",
   "нагорній": "adjective",
   "побочий": "noun",
-  "позній": "adjective",
   "батий": "noun",
   "жирий": "noun",
   "короткій": "adjective",
@@ -335,6 +334,7 @@
   "сухина": "noun",
   "щербіна": "noun",
   "дубіна": "noun",
+  "дуброва": "noun",
   "глова": "noun",
   "безверхня": "adjective",
   "ліщина": "noun",
@@ -590,5 +590,14 @@
   "зачешигрива": "noun",
   "криворота": "adjective",
   "молодчина": "noun",
-  "короткошия": "adjective"
+  "короткошия": "adjective",
+  "беззубка": "noun",
+  "чиста": "adjective",
+  "сеїна": "adjective",
+  "мрихина": "adjective",
+  "польска": "adjective",
+  "задворня": "adjective",
+  "зимня": "adjective",
+  "пізня": "adjective",
+  "поздня": "adjective"
 }
