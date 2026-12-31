@@ -88,7 +88,7 @@ Family Name,Word Class,Alternative Word Class
 кругових,adjective,
 тельних,adjective,
 безбородих,adjective,
-бурих,adjective,
+бурих,adjective,noun
 горських,adjective,
 горячих,adjective,
 ледовських,adjective,
@@ -41275,3 +41275,6 @@ Family Name,Word Class,Alternative Word Class
 зимня,adjective,
 пізня,adjective,
 поздня,adjective,
+шелемих,noun,
+штелих,noun,
+немих,adjective,
